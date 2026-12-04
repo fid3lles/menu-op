@@ -26,8 +26,6 @@ O servidor de desenvolvimento aceita conexões da rede local, então dá para ab
 - **Paisagem**: no navegador, tenta tela cheia + `screen.orientation.lock` ao tocar em "Criar ficha"; quando não há suporte (ex.: iOS Safari), um aviso pede para girar o aparelho.
 - **Dados do livro com homebrew**: tudo que vier do livro deve poder ser editado pelo jogador.
 
-Regras de negócio e decisões completas: [`docs/PLANEJAMENTO.md`](docs/PLANEJAMENTO.md).
-
 ## Estrutura
 
 ```
