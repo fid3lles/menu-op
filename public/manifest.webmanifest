@@ -1,0 +1,12 @@
+{
+  "name": "Menu OP",
+  "short_name": "Menu OP",
+  "description": "Ficha de personagem de Ordem Paranormal RPG",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

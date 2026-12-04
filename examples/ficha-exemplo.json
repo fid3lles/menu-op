@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "nome": "Agente de Teste",
+  "jogador": "Gabriel",
+  "atributos": { "agi": 2, "for": 1, "int": 2, "pre": 1, "vig": 2 },
+  "notas": "Ficha de exemplo para testar a importação."
+}
