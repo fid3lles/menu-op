@@ -10,14 +10,19 @@ export default function App() {
   const [onboarding, setOnboarding] = useState(false)
 
   return (
-    <div className="safe-area h-full">
+    <div className="h-full">
       <RotateDeviceOverlay />
       {character ? (
+        // A ficha ocupa a tela inteira e cuida das próprias áreas seguras.
         <SheetScreen character={character} />
-      ) : onboarding ? (
-        <OnboardingScreen onCancel={() => setOnboarding(false)} />
       ) : (
-        <WelcomeScreen onStartOnboarding={() => setOnboarding(true)} />
+        <div className="safe-area h-full">
+          {onboarding ? (
+            <OnboardingScreen onCancel={() => setOnboarding(false)} />
+          ) : (
+            <WelcomeScreen onStartOnboarding={() => setOnboarding(true)} />
+          )}
+        </div>
       )}
     </div>
   )

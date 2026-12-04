@@ -1,0 +1,21 @@
+/* Menu OP — Defesa: escudo + fórmula + Bloqueio/Esquiva, numa linha (cópia de components/bundle.css do design system). */
+.op-defesa{display:flex;align-items:center;gap:6px;color:var(--texto);font-family:var(--font-sans);white-space:nowrap}
+.op-defesa .escudo-box{position:relative;width:44px;height:50px;flex:none}
+.op-defesa .escudo{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.op-defesa .escudo .borda{fill:var(--fundo-000);stroke:var(--papel);stroke-width:3.4;stroke-linejoin:round}
+.op-defesa .escudo .filete{fill:none;stroke:var(--papel);stroke-width:.8;opacity:.45}
+.op-defesa .total{position:absolute;left:0;top:0;width:44px;height:45px;display:grid;place-items:center;font:800 19px/1 var(--font-display);color:var(--texto);font-variant-numeric:tabular-nums}
+.op-defesa .total.muda{animation:op-def .4s ease-out}
+@keyframes op-def{0%{transform:scale(1.35);color:var(--papel)}100%{transform:none}}
+.op-defesa .calc{display:flex;flex-direction:column;gap:2px}
+.op-defesa h3{margin:0;font:800 11px/1 var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--papel)}
+.op-defesa .formula{display:flex;align-items:flex-start;gap:2px;font:500 10.5px/24px var(--font-sans);color:var(--texto-2)}
+.op-defesa .formula b{color:var(--texto);font-weight:700}
+.op-defesa label{display:flex;flex-direction:column;align-items:center;gap:1px}
+.op-defesa small{font:700 7.5px/10px var(--font-sans);letter-spacing:0;text-transform:uppercase;color:var(--texto-3)}
+.op-mini{width:24px;height:24px;padding:0;text-align:center;background:var(--fundo-300);border:1px solid var(--linha-forte);border-radius:var(--radius-0);
+  color:var(--texto);font:700 14px/1 var(--font-sans);font-variant-numeric:tabular-nums}
+.op-mini:focus-visible{outline:2px solid var(--foco);outline-offset:1px}
+.op-defesa .reacoes{display:flex;gap:4px;margin-left:auto;padding-left:6px;border-left:1px solid var(--linha);align-self:stretch;align-items:flex-end}
+.op-mini.grande{width:30px;height:26px;font-size:16px}
+@media (prefers-reduced-motion:reduce){.op-defesa .total.muda{animation:none}}

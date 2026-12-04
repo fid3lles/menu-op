@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "nome": "Arthur Cervero",
+  "jogador": "Exemplo",
+  "classe": "Ocultista",
+  "origem": "Acadêmico",
+  "nex": 35,
+  "deslocamento": 9,
+  "atributos": { "agi": 1, "for": 1, "int": 3, "pre": 1, "vig": 2 },
+  "pericias": {
+    "fortitude": { "grau": 5 },
+    "iniciativa": { "grau": 5 },
+    "investigacao": { "grau": 10 },
+    "ocultismo": { "grau": 5 },
+    "percepcao": { "grau": 5 },
+    "pontaria": { "grau": 5 },
+    "reflexos": { "grau": 5 },
+    "tecnologia": { "grau": 15 },
+    "vontade": { "grau": 5 }
+  },
+  "recursos": {
+    "pv": { "atual": 17, "max": 24 },
+    "san": { "atual": 14, "max": 20 },
+    "pe": { "atual": 5, "max": 8 }
+  }
+}

@@ -1,6 +1,9 @@
+import type { Grau, PericiaId } from '@/data/pericias'
+
 /**
  * Modelo da ficha. Começa enxuto e cresce junto com o onboarding.
  * `schemaVersion` permite migrar fichas salvas/importadas no futuro.
+ * Campos novos entram como opcionais (com padrão na leitura) para não quebrar fichas antigas.
  */
 export const CHARACTER_SCHEMA_VERSION = 1
 
@@ -8,14 +11,56 @@ export type AttributeKey = 'agi' | 'for' | 'int' | 'pre' | 'vig'
 
 export type Attributes = Record<AttributeKey, number>
 
+export type RecursoKey = 'pv' | 'san' | 'pe'
+
+export interface Recurso {
+  atual: number
+  max: number
+}
+
+export interface PericiaFicha {
+  grau: Grau
+  /** Bônus fixos somados ao teste (itens, poderes, homebrew). */
+  bonus?: number
+}
+
+/** Parcelas editáveis da Defesa. Bloqueio/Esquiva vazios = calculados a partir das perícias. */
+export interface DefesaFicha {
+  equip?: number
+  outros?: number
+  bloqueio?: number
+  esquiva?: number
+}
+
 export interface Character {
   schemaVersion: number
   id: string
   nome: string
   jogador?: string
+  classe?: string
+  origem?: string
+  /** Nível de Exposição Paranormal, em % (5, 10, 15… 95, 99). */
+  nex?: number
+  /** Deslocamento em metros. */
+  deslocamento?: number
   atributos: Attributes
+  pericias?: Partial<Record<PericiaId, PericiaFicha>>
+  recursos?: Partial<Record<RecursoKey, Recurso>>
+  defesa?: DefesaFicha
   /** Campos livres para homebrew e dados ainda não modelados. */
   notas?: string
   criadoEm: string
   atualizadoEm: string
+}
+
+export const DESLOCAMENTO_PADRAO = 9
+export const NEX_PADRAO = 5
+
+export function recursoDe(character: Character, key: RecursoKey): Recurso {
+  return character.recursos?.[key] ?? { atual: 0, max: 0 }
+}
+
+export function periciaDe(character: Character, id: PericiaId): Required<PericiaFicha> {
+  const p = character.pericias?.[id]
+  return { grau: p?.grau ?? 0, bonus: p?.bonus ?? 0 }
 }

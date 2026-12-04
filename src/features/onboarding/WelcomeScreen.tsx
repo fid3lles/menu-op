@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { CharacterImportError, parseCharacterJson } from '@/lib/characterIO'
 import { enterFullscreenLandscape } from '@/lib/orientation'
 import { useCharacterStore } from '@/store/characterStore'
+// Ficha de exemplo (só para testes em desenvolvimento).
+import fichaTeste from '../../../examples/arthur-cervero.json?raw'
 
 interface Props {
   onStartOnboarding: () => void
@@ -54,6 +56,14 @@ export function WelcomeScreen({ onStartOnboarding }: Props) {
           className="hidden"
           onChange={(e) => void handleFile(e.target.files?.[0])}
         />
+        {import.meta.env.DEV && (
+          <button
+            onClick={() => setCharacter(parseCharacterJson(fichaTeste))}
+            className="rounded-lg border border-dashed border-op-border px-4 py-3 text-sm text-neutral-400 active:scale-[0.98]"
+          >
+            Teste: carregar Arthur Cervero
+          </button>
+        )}
         {error && <p className="text-sm text-red-400">{error}</p>}
       </section>
     </main>

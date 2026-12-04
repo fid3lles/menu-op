@@ -1,11 +1,18 @@
 @import 'tailwindcss';
+@import './styles/op-tokens.css';
+@import './styles/op-componentes.css';
+@import './styles/op-defesa.css';
+@import './styles/op-leque.css';
+@import './styles/op-tela.css';
 
+/* Cores do design system expostas ao Tailwind (telas de boas-vindas/onboarding). */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --color-op-bg: #0a0a0a;
-  --color-op-surface: #161616;
-  --color-op-border: #2a2a2a;
-  --color-op-accent: #b91c1c;
+  --font-sans: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-display: Cinzel, 'Times New Roman', serif;
+  --color-op-bg: #0a0a0b;
+  --color-op-surface: #121214;
+  --color-op-border: #2e2d31;
+  --color-op-accent: #b81d2c;
 }
 
 @layer base {
@@ -17,7 +24,8 @@
   }
 
   body {
-    @apply bg-op-bg font-sans text-neutral-100 antialiased;
+    @apply bg-op-bg font-sans antialiased;
+    color: var(--texto);
     overflow: hidden;
     overscroll-behavior: none;
     touch-action: manipulation;

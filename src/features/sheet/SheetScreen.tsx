@@ -1,45 +1,161 @@
-import { downloadCharacterJson } from '@/lib/characterIO'
+import { useCallback, useState } from 'react'
+import { ATRIBUTOS, PERICIAS, nomeDoGrau, type PericiaId } from '@/data/pericias'
+import { RECURSOS } from '@/data/recursos'
+import type { SecaoMenu } from '@/data/secoesMenu'
+import { rolarTeste, type ParametrosTeste } from '@/lib/dice'
 import { useCharacterStore } from '@/store/characterStore'
-import type { Character } from '@/types/character'
+import {
+  DESLOCAMENTO_PADRAO,
+  NEX_PADRAO,
+  periciaDe,
+  recursoDe,
+  type AttributeKey,
+  type Character,
+  type RecursoKey,
+} from '@/types/character'
+import { AjusteRecursoFolha } from './AjusteRecursoFolha'
+import { FUNDO_ANEIS, PEGADA } from './arte'
+import { Atributos } from './Atributos'
+import { Defesa } from './Defesa'
+import { MenuFichaFolha } from './MenuFichaFolha'
+import { Pericias } from './Pericias'
+import { Recursos } from './Recursos'
+import { Retrato } from './Retrato'
+import { SecaoFolha } from './SecaoFolha'
+import { RolagemFolha, type Rolagem } from './RolagemFolha'
 
 interface Props {
   character: Character
 }
 
-/** Placeholder da ficha: será dividida em painéis (atributos, perícias, status, rolador...). */
+interface RolagemAtual extends Rolagem {
+  params: ParametrosTeste
+  atributo: AttributeKey
+}
+
+/**
+ * TelaPrincipal — a ficha do agente com o celular deitado:
+ * cabeçalho (nome, classe, origem, NEX, deslocamento), Atributos + Defesa · Retrato · Perícias e rodapé de Recursos.
+ */
 export function SheetScreen({ character }: Props) {
-  const clearCharacter = useCharacterStore((s) => s.clearCharacter)
+  const updateCharacter = useCharacterStore((s) => s.updateCharacter)
+  const [rolagem, setRolagem] = useState<RolagemAtual | null>(null)
+  const [ajuste, setAjuste] = useState<RecursoKey | null>(null)
+  const [menu, setMenu] = useState(false)
+  const [secao, setSecao] = useState<SecaoMenu | null>(null)
+
+  const recursos = {
+    pv: recursoDe(character, 'pv'),
+    san: recursoDe(character, 'san'),
+    pe: recursoDe(character, 'pe'),
+  }
+  const deslocamento = character.deslocamento ?? DESLOCAMENTO_PADRAO
+  const nex = character.nex ?? NEX_PADRAO
+
+  function rolar(titulo: string, atributo: AttributeKey, params: ParametrosTeste, nomeGrau?: string) {
+    setRolagem({ id: Date.now(), titulo, atributo, params, nomeGrau, resultado: rolarTeste(params) })
+  }
+
+  function rolarAtributo(key: AttributeKey) {
+    const a = ATRIBUTOS[key]
+    rolar(`${a.nome} · ${a.sigla}`, key, { atributo: character.atributos[key] })
+  }
+
+  function rolarPericia(id: PericiaId) {
+    const def = PERICIAS.find((p) => p.id === id)!
+    const { grau, bonus } = periciaDe(character, id)
+    rolar(
+      `${def.nome} · ${ATRIBUTOS[def.atributo].sigla}`,
+      def.atributo,
+      { atributo: character.atributos[def.atributo], grau, bonusFixo: bonus },
+      nomeDoGrau(grau),
+    )
+  }
+
+  const fecharRolagem = useCallback(() => setRolagem(null), [])
+  const fecharAjuste = useCallback(() => setAjuste(null), [])
+  const fecharMenu = useCallback(() => setMenu(false), [])
+  const fecharSecao = useCallback(() => setSecao(null), [])
+
+  const recursoAjustado = RECURSOS.find((r) => r.key === ajuste)
 
   return (
-    <main className="flex h-full flex-col gap-4 p-6">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{character.nome}</h1>
-        <div className="flex gap-2">
-          <button
-            onClick={() => downloadCharacterJson(character)}
-            className="rounded-lg border border-op-border bg-op-surface px-3 py-2 text-sm"
-          >
-            Exportar JSON
-          </button>
-          <button
-            onClick={() => {
-              if (confirm('Apagar a ficha deste aparelho?')) clearCharacter()
-            }}
-            className="rounded-lg border border-red-900 px-3 py-2 text-sm text-red-400"
-          >
-            Apagar
+    <div className="op-tela">
+      <div className="op-fundo" aria-hidden="true">
+        <div className="vinheta" />
+        <svg viewBox="0 0 200 200" dangerouslySetInnerHTML={{ __html: FUNDO_ANEIS }} />
+        <div className="grao" />
+      </div>
+
+      <header className="op-cabecalho">
+        <h1 className="nome">{character.nome}</h1>
+        <div className="info">
+          <b>Classe</b>
+          <span>{character.classe || '—'}</span>
+        </div>
+        <div className="info">
+          <b>Origem</b>
+          <span>{character.origem || '—'}</span>
+        </div>
+        <div className="fim">
+          <div className="marcador nex" title="NEX" role="img" aria-label={`NEX ${nex}%`}>
+            <b className="rotulo-nex" aria-hidden="true">NEX</b>
+            <span aria-hidden="true">
+              {nex}
+              <small>%</small>
+            </span>
+          </div>
+          <div className="marcador desl" title="Deslocamento" role="img" aria-label={`Deslocamento ${deslocamento} metros`}>
+            <svg className="pegada" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PEGADA }} />
+            <span aria-hidden="true">
+              {deslocamento}
+              <small>m</small>
+            </span>
+          </div>
+          <button className="menu" aria-label="Menu da ficha" onClick={() => setMenu(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="5" r="2" />
+              <circle cx="12" cy="12" r="2" />
+              <circle cx="12" cy="19" r="2" />
+            </svg>
           </button>
         </div>
       </header>
 
-      <ul className="grid grid-cols-5 gap-3">
-        {Object.entries(character.atributos).map(([key, value]) => (
-          <li key={key} className="rounded-lg border border-op-border bg-op-surface p-3 text-center">
-            <p className="text-xs uppercase text-neutral-400">{key}</p>
-            <p className="text-3xl font-bold">{value}</p>
-          </li>
-        ))}
-      </ul>
-    </main>
+      <main className="op-corpo">
+        <div className="col-atr">
+          <Atributos valores={character.atributos} ativo={rolagem?.atributo} onRolar={rolarAtributo} />
+          <Defesa character={character} onMudar={(defesa) => updateCharacter({ defesa })} />
+        </div>
+        <div className="col-foto">
+          <Retrato />
+        </div>
+        <div className="col-per">
+          <Pericias character={character} onRolar={rolarPericia} />
+        </div>
+      </main>
+
+      <Recursos valores={recursos} onAbrir={setAjuste} onMenu={setSecao} />
+
+      {rolagem && (
+        <RolagemFolha
+          key={rolagem.id}
+          rolagem={rolagem}
+          onRolarDeNovo={() => rolar(rolagem.titulo, rolagem.atributo, rolagem.params, rolagem.nomeGrau)}
+          onFechar={fecharRolagem}
+        />
+      )}
+      {recursoAjustado && (
+        <AjusteRecursoFolha
+          sigla={recursoAjustado.sigla}
+          nome={recursoAjustado.nome}
+          recurso={recursos[recursoAjustado.key]}
+          onMudar={(r) => updateCharacter({ recursos: { ...character.recursos, [recursoAjustado.key]: r } })}
+          onFechar={fecharAjuste}
+        />
+      )}
+      {menu && <MenuFichaFolha character={character} onFechar={fecharMenu} />}
+      {secao && <SecaoFolha secao={secao} onFechar={fecharSecao} />}
+    </div>
   )
 }

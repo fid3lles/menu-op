@@ -1,0 +1,57 @@
+/* Menu OP — tokens do design system (tema único: Escuro). Fonte: tokens.json do design system. */
+:root {
+  /* Fundos */
+  --fundo-000: #0a0a0b;
+  --fundo-100: #121214;
+  --fundo-200: #1b1b1e;
+  --fundo-300: #26262a;
+  /* Linhas */
+  --linha: #2e2d31;
+  --linha-forte: #6b6862;
+  /* Texto */
+  --texto: #ede9e2;
+  --texto-2: #a8a299;
+  --texto-3: #8a847b;
+  /* Faixa */
+  --papel: #ece7dd;
+  --tinta: #0a0a0b;
+  /* Ação */
+  --acento: #b81d2c;
+  --acento-texto: #e85d68;
+  --foco: #ede9e2;
+  /* Recursos */
+  --pv: #e5414f;
+  --pe: #e8b84a;
+  --san: #a873f5;
+  /* Elementos */
+  --sangue: #d1203a;
+  --sangue-texto: #f0606c;
+  --morte: #8f8a82;
+  --conhecimento: #e3a92c;
+  --energia: #b25cff;
+  --energia-texto: #c48aff;
+  --medo: #f2efe8;
+
+  /* Tipografia */
+  --font-display: Cinzel, 'Times New Roman', serif;
+  --font-sans: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-maquina: 'Special Elite', 'Courier New', monospace;
+
+  /* Espaço */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --toque: 44px;
+
+  /* Raio */
+  --radius-0: 0;
+  --radius-sm: 3px;
+  --radius-full: 9999px;
+
+  /* Sombra */
+  --brilho-acento: 0 0 0 1px #b81d2c, 0 0 24px rgba(184, 29, 44, 0.45);
+  --elevacao: 0 8px 24px rgba(0, 0, 0, 0.6);
+}

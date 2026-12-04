@@ -1,0 +1,205 @@
+/*
+ * Menu OP — TelaPrincipal (a ficha em paisagem).
+ * Base: components/TelaPrincipal/preview.html do design system (referência 844×390),
+ * adaptada para ocupar a tela inteira do aparelho, com áreas seguras.
+ */
+
+.op-tela {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  color: var(--texto);
+  font-family: var(--font-sans);
+  background: var(--fundo-000);
+  --margem-esq: max(var(--space-4), env(safe-area-inset-left, 0px));
+  --margem-dir: max(var(--space-4), env(safe-area-inset-right, 0px));
+}
+
+/* ── Fundo: vinheta + anéis de runas atrás da foto + grão ── */
+.op-fundo { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.op-fundo .vinheta {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 80% at 50% 55%, #1a1719 0%, var(--fundo-000) 70%);
+}
+.op-fundo svg {
+  position: absolute; left: 50%; top: 56%; width: 560px; height: 560px;
+  transform: translate(-50%, -50%); opacity: 0.07;
+}
+.op-fundo svg * { fill: none; stroke: var(--papel); }
+.op-fundo .grao {
+  position: absolute; inset: 0; opacity: 0.09; mix-blend-mode: screen;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.op-tela > header, .op-tela > main, .op-tela > footer { position: relative; z-index: 1; }
+
+/* ── Cabeçalho ── */
+.op-cabecalho {
+  display: flex; align-items: center; gap: var(--space-6);
+  padding: calc(var(--space-1) + env(safe-area-inset-top, 0px)) var(--margem-dir) var(--space-1) var(--margem-esq);
+  border-bottom: 1px solid var(--linha);
+  background: rgba(18, 18, 20, 0.85);
+  min-width: 0;
+}
+.op-cabecalho .nome {
+  margin: 0; font: 700 24px/1.1 var(--font-display); letter-spacing: 0.04em; color: var(--texto);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.op-cabecalho .info { display: flex; flex-direction: column; gap: 2px; flex: none; }
+.op-cabecalho .info b {
+  font: 700 10px/12px var(--font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--texto-3);
+}
+.op-cabecalho .info span { font: 700 15px/18px var(--font-sans); color: var(--texto); white-space: nowrap; }
+.op-cabecalho .marcador {
+  display: flex; align-items: center; gap: var(--space-2);
+  min-height: 40px; padding: 0 var(--space-3);
+  border: 1px solid var(--linha-forte); background: var(--fundo-200);
+}
+.op-cabecalho .fim { margin-left: auto; flex: none; display: flex; align-items: center; gap: var(--space-2); }
+.op-cabecalho .pegada { width: 24px; height: 24px; fill: var(--papel); }
+.op-cabecalho .rotulo-nex { font: 800 14px/1 var(--font-display); letter-spacing: 0.06em; color: var(--texto-2); }
+.op-cabecalho .marcador span { font: 700 20px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.op-cabecalho .marcador small { font-size: 13px; font-weight: 500; color: var(--texto-2); margin-left: 2px; }
+.op-cabecalho .menu {
+  flex: none; width: var(--toque); height: var(--toque);
+  display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--papel);
+  border-radius: var(--radius-sm); cursor: pointer;
+}
+.op-cabecalho .menu svg { width: 22px; height: 22px; fill: currentColor; }
+.op-cabecalho .menu:hover, .op-cabecalho .menu:active { color: var(--acento-texto); }
+.op-cabecalho .menu:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+
+/* ── Corpo em três colunas ── */
+.op-corpo {
+  display: grid; grid-template-columns: 270px 184px minmax(0, 1fr); gap: var(--space-4);
+  padding: var(--space-2) var(--margem-dir) var(--space-2) var(--margem-esq);
+  min-height: 0;
+}
+/* Atributos alinhados ao topo e Defesa à base do painel de Perícias; o diagrama encolhe se faltar altura. */
+.col-atr {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  gap: 0; min-height: 0; min-width: 0;
+}
+/* Ocupa a altura livre; o desenho fica preso ao topo (xMidYMin), alinhado ao topo das Perícias. */
+.col-atr svg.atributos {
+  flex: 1 1 0; min-height: 0; width: 100%; max-width: 270px; overflow: visible;
+}
+/* Defesa colada no diagrama (o SVG tem respiro embaixo dos discos) e mais compacta. */
+.col-atr .op-defesa { width: 100%; flex: none; margin-top: -15px; justify-content: center; }
+.col-atr .op-defesa .formula { font-size: 13px; gap: 3px; }
+.col-atr .op-defesa .reacoes { margin-left: var(--space-1); padding-left: var(--space-2); }
+/* A coluna é um contêiner de tamanho: o retrato cabe na largura e na altura sem perder o 3:4. */
+.col-foto { display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0; container-type: size; }
+.col-foto .op-retrato { width: min(174px, 100cqw, 75cqh); height: auto; }
+.col-per { min-height: 0; min-width: 0; display: flex; }
+.col-per .op-pericias { flex: 1; min-height: 0; background: rgba(18, 18, 20, 0.9); }
+.col-per .op-faixa { min-height: 28px; font-size: 14px; }
+.col-per .legenda { display: none; }
+.col-per .op-pericia { min-height: 40px; }
+.col-per .op-pericias .cab, .col-per .op-pericia { grid-template-columns: minmax(0, 1fr) 40px 48px var(--toque); }
+.col-per .op-pericia .nome { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Celulares mais estreitos (ex.: 667×375): colunas da esquerda encolhem. */
+@media (max-width: 760px) {
+  .op-corpo { grid-template-columns: 220px 100px minmax(0, 1fr); gap: var(--space-3); }
+  /* A Defesa foi desenhada para 270px: aqui ela é reduzida por inteiro para caber em 220px. */
+  .col-atr .op-defesa { width: 270px; zoom: 0.815; }
+  .op-cabecalho { gap: var(--space-4); }
+  .op-cabecalho .nome { font-size: 20px; }
+}
+
+/* ── Rodapé de Recursos ── */
+.op-tela > footer.op-recursos {
+  background: rgba(18, 18, 20, 0.92);
+  /* Três barras; à direita sobra espaço para a parte visível do botão do MenuLeque (no canto). */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+  padding: var(--space-1) calc(var(--margem-dir) + 56px) calc(var(--space-1) + env(safe-area-inset-bottom, 0px)) var(--margem-esq);
+}
+
+/* Número colado na própria barra (e longe da próxima), para não confundir de quem é. */
+.op-tela > footer.op-recursos .op-barra { column-gap: 6px; }
+.op-tela > footer.op-recursos .op-barra .valor { white-space: nowrap; min-width: 0; text-align: left; }
+.op-tela > footer.op-recursos .op-barra .trilho { min-width: 24px; }
+
+/* ── Atributos (diagrama em SVG) ── */
+.col-atr .tinta-papel { fill: var(--papel); }
+.col-atr .anel { fill: none; stroke: var(--papel); stroke-width: 3.5; stroke-linejoin: round; }
+.col-atr .runas path { fill: none; stroke: var(--papel); stroke-width: 1.4; stroke-linecap: round; opacity: 0.85; }
+.col-atr .disco { fill: var(--fundo-000); stroke: var(--papel); stroke-width: 4.5; stroke-linejoin: round; }
+.col-atr .at { cursor: pointer; outline: none; }
+.col-atr .at:focus-visible .disco { stroke: var(--foco); stroke-dasharray: 6 4; }
+.col-atr .at.on .disco { stroke: var(--acento); filter: drop-shadow(0 0 10px rgba(184, 29, 44, 0.75)); }
+.col-atr text { text-anchor: middle; dominant-baseline: middle; }
+.col-atr .val { font: 800 32px var(--font-sans); fill: var(--texto); }
+.col-atr .nome { font: 700 7.5px var(--font-sans); letter-spacing: 0.06em; fill: var(--texto); }
+.col-atr .sig { font: 700 20px var(--font-display); fill: var(--texto); }
+.col-atr .centro-txt { font: 800 14px var(--font-display); letter-spacing: 0.04em; fill: var(--tinta); }
+
+/* ── Folha (resultado da rolagem, ajustes, menu) ── */
+.op-folha-fundo {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center;
+  background: rgba(10, 10, 11, 0.6);
+  padding: max(var(--space-4), env(safe-area-inset-top, 0px)) var(--space-4);
+  animation: op-aparecer 0.15s ease-out;
+}
+.op-folha {
+  position: relative; width: min(340px, 100%); max-height: 100%; overflow-y: auto;
+  background: var(--fundo-100); box-shadow: var(--elevacao); border: 1px solid var(--linha);
+  padding: var(--space-4); display: grid; gap: var(--space-3);
+  animation: op-subir 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.op-folha .fechar {
+  position: absolute; top: 0; right: 0; width: var(--toque); height: var(--toque);
+  display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--texto-2); cursor: pointer;
+  font: 400 26px/1 var(--font-sans);
+}
+.op-folha .fechar:hover { color: var(--texto); }
+.op-folha .fechar:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+@keyframes op-aparecer { from { opacity: 0; } }
+@keyframes op-subir { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) {
+  .op-folha-fundo, .op-folha { animation: none; }
+}
+
+/* Rolagem */
+.op-rolagem-res .h { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); padding-right: var(--toque); }
+.op-rolagem-res .h > span:first-child { display: grid; gap: 2px; }
+.op-rolagem-res .t { font: 800 56px/1 var(--font-display); color: var(--texto); font-variant-numeric: tabular-nums; }
+.op-rolagem-res.crit .t { color: var(--acento-texto); text-shadow: 0 0 18px rgba(184, 29, 44, 0.6); }
+.op-rolagem-res .motivo { font: 400 13px/18px var(--font-sans); color: var(--texto-2); }
+.op-rolagem-res .crit-txt { font: 800 13px/1 var(--font-display); letter-spacing: 0.08em; color: var(--acento-texto); text-transform: uppercase; }
+.op-rolagem-res .dd { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.op-rolagem-res .dd span {
+  width: 36px; height: 36px; display: grid; place-items: center;
+  border: 1px solid var(--linha-forte); border-radius: var(--radius-sm);
+  font: 700 16px var(--font-sans); font-variant-numeric: tabular-nums; color: var(--texto-2); background: var(--fundo-200);
+}
+.op-rolagem-res .dd .k { background: var(--papel); color: var(--tinta); border-color: var(--papel); }
+.op-rolagem-res.crit .dd .k { box-shadow: var(--brilho-acento); }
+.op-rolagem-res.girando .dd span { color: var(--texto-3); background: var(--fundo-200); border-color: var(--linha-forte); }
+.op-rolagem-res .acoes { display: flex; justify-content: flex-end; }
+.op-btn:active { box-shadow: var(--brilho-acento); }
+
+/* Ajuste de recurso */
+.op-ajuste .h { display: flex; align-items: baseline; gap: var(--space-2); padding-right: var(--toque); }
+.op-ajuste .h .sigla { font: 800 22px/1 var(--font-display); color: var(--cor); }
+.op-ajuste .valor { font: 800 44px/1 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--texto); text-align: center; }
+.op-ajuste .valor small { font-size: 20px; font-weight: 500; color: var(--texto-2); }
+.op-ajuste .botoes { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+.op-btn-sec {
+  min-height: var(--toque); padding: 0 var(--space-3); border: 1px solid var(--linha-forte); border-radius: var(--radius-sm);
+  background: var(--fundo-200); color: var(--texto); font: 700 18px/1 var(--font-sans); font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.op-btn-sec:active { background: var(--fundo-300); }
+.op-btn-sec:disabled { opacity: 0.4; cursor: default; }
+.op-btn-sec:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.op-btn-sec.perigo { color: var(--acento-texto); }
+.op-ajuste .max { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.op-ajuste .max input { width: 96px; text-align: center; }
+
+/* Menu da ficha */
+.op-menu-ficha .titulo { font: 700 20px/1.2 var(--font-display); letter-spacing: 0.04em; padding-right: var(--toque); }
+.op-menu-ficha .op-btn-sec { font-size: 15px; text-align: left; }
+.op-menu-ficha .aviso { font: 400 14px/20px var(--font-sans); color: var(--texto-2); margin: 0; }

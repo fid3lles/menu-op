@@ -1,0 +1,97 @@
+/* Menu OP — classes base dos componentes (cópia de components/bundle.css do design system). */
+
+/* Menu OP — classes base. Cores, espaços e raios só por tokens. */
+.op-faixa{position:relative;display:flex;align-items:center;gap:var(--space-3);min-height:32px;padding:0 var(--space-3);
+  background:var(--papel);color:var(--tinta);font-family:var(--font-display);font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M3 4 L18 2 L40 3.5 L71 1.5 L102 3 L140 1 L177 2.5 L210 1.2 L248 3 L290 1.5 L322 2.8 L356 1 L384 2.5 L396 1.5 L398.5 6 L397 11 L399.5 16 L397.5 22 L399 27 L395 30.5 L372 29.4 L338 31 L301 29.5 L266 30.8 L228 29.2 L190 31 L151 29.6 L118 30.9 L82 29.3 L49 31 L21 29.8 L4 30.6 L1.5 25 L3 19 L0.8 13 L2.6 8 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M3 4 L18 2 L40 3.5 L71 1.5 L102 3 L140 1 L177 2.5 L210 1.2 L248 3 L290 1.5 L322 2.8 L356 1 L384 2.5 L396 1.5 L398.5 6 L397 11 L399.5 16 L397.5 22 L399 27 L395 30.5 L372 29.4 L338 31 L301 29.5 L266 30.8 L228 29.2 L190 31 L151 29.6 L118 30.9 L82 29.3 L49 31 L21 29.8 L4 30.6 L1.5 25 L3 19 L0.8 13 L2.6 8 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;}
+.op-faixa small{font-family:var(--font-sans);font-size:10px;line-height:1.05;letter-spacing:.06em;font-weight:800}
+.op-campo{min-height:var(--toque);background:var(--fundo-300);border:1px solid var(--linha-forte);border-radius:var(--radius-0);color:var(--texto);
+  font-family:var(--font-sans);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;padding:0 var(--space-3);display:flex;align-items:center}
+.op-rotulo{font-family:var(--font-sans);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-2)}
+.op-btn{min-height:var(--toque);padding:0 var(--space-4);border:0;border-radius:var(--radius-sm);background:var(--acento);color:var(--papel);
+  font-family:var(--font-display);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:15px;cursor:pointer}
+.op-btn:focus-visible,.op-campo:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.op-maquina{font-family:var(--font-maquina);font-size:14px;line-height:20px;color:var(--texto-2)}
+
+/* ── Retrato: moldura 3×4 com foto/vídeo ── */
+.op-retrato{position:relative;width:100%;aspect-ratio:3/4;background:var(--fundo-200);display:block;cursor:pointer;flex:none}
+.op-retrato>img,.op-retrato>video{position:absolute;left:7.5%;top:5.625%;width:85%;height:88.75%;object-fit:cover;filter:grayscale(.35) contrast(1.08)}
+.op-retrato .moldura{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.op-retrato .moldura .banda{fill:var(--papel)}
+.op-retrato .moldura .filete{fill:none;stroke:var(--papel);stroke-width:1.2}
+.op-retrato .moldura .ranhura{fill:none;stroke:var(--tinta);stroke-width:.7;stroke-linecap:round;opacity:.55}
+.op-retrato .moldura .runa{fill:none;stroke:var(--tinta);stroke-width:1.3;stroke-linecap:round}
+.op-retrato .moldura .canto{fill:var(--tinta)}.op-retrato .moldura .furo{fill:var(--papel)}
+.op-retrato .vazio{position:absolute;inset:8% 10%;display:grid;place-items:center;text-align:center;color:var(--texto-3);font:700 11px/1.3 var(--font-sans);letter-spacing:.08em;text-transform:uppercase}
+.op-retrato:focus-visible{outline:2px solid var(--foco);outline-offset:6px}
+
+/* ── Barra de recurso (PV / SAN / PE) ── */
+.op-barra{--cor:var(--pv);display:grid;grid-template-columns:auto 1fr;grid-template-areas:"sigla valor" "trilho trilho";align-items:end;gap:var(--space-1) var(--space-2)}
+.op-barra .sigla{grid-area:sigla}.op-barra .valor{grid-area:valor}.op-barra .trilho{grid-area:trilho}
+.op-barra.san{--cor:var(--san)}.op-barra.pe{--cor:var(--pe)}
+.op-barra .sigla{font:800 15px/1 var(--font-display);letter-spacing:.04em;color:var(--cor)}
+.op-barra .valor{font:700 20px/1 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--texto);text-align:right}
+.op-barra .valor small{font-size:13px;color:var(--texto-2);font-weight:500}
+.op-barra .trilho{position:relative;height:14px;background:var(--fundo-300);overflow:hidden;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M3 4 L18 2 L40 3.5 L71 1.5 L102 3 L140 1 L177 2.5 L210 1.2 L248 3 L290 1.5 L322 2.8 L356 1 L384 2.5 L396 1.5 L398.5 6 L397 11 L399.5 16 L397.5 22 L399 27 L395 30.5 L372 29.4 L338 31 L301 29.5 L266 30.8 L228 29.2 L190 31 L151 29.6 L118 30.9 L82 29.3 L49 31 L21 29.8 L4 30.6 L1.5 25 L3 19 L0.8 13 L2.6 8 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M3 4 L18 2 L40 3.5 L71 1.5 L102 3 L140 1 L177 2.5 L210 1.2 L248 3 L290 1.5 L322 2.8 L356 1 L384 2.5 L396 1.5 L398.5 6 L397 11 L399.5 16 L397.5 22 L399 27 L395 30.5 L372 29.4 L338 31 L301 29.5 L266 30.8 L228 29.2 L190 31 L151 29.6 L118 30.9 L82 29.3 L49 31 L21 29.8 L4 30.6 L1.5 25 L3 19 L0.8 13 L2.6 8 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.op-barra .rastro,.op-barra .preench{position:absolute;inset:0 auto 0 0;width:var(--pct,100%)}
+.op-barra .rastro{background:var(--papel);opacity:.75;width:var(--rastro,100%);transition:width .6s cubic-bezier(.4,0,.2,1) .35s}
+.op-barra .preench{background:var(--cor);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.op-barra .preench::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(10,10,11,.35) 9px 10px)}
+.op-barra.cura .rastro{background:var(--cor);opacity:.45;transition:width .2s ease-out}
+.op-barra.cura .preench{transition-delay:.15s}
+.op-barra.dano .trilho{animation:op-tremor .28s linear}
+.op-barra.cura .trilho{animation:op-brilho .6s ease-out}
+.op-barra.critico .preench{animation:op-pulso 1.1s ease-in-out infinite}
+@keyframes op-tremor{0%,100%{transform:none}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}}
+@keyframes op-brilho{0%{filter:brightness(1.8)}100%{filter:none}}
+@keyframes op-pulso{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.op-barra *,.op-barra .trilho{transition:none!important;animation:none!important}}
+
+/* ── Recursos: PV, SAN e PE lado a lado no rodapé ── */
+.op-recursos{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-6);align-items:center;
+  padding:var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom,0px));background:var(--fundo-100);border-top:1px solid var(--linha)}
+.op-recursos .op-barra{grid-template-columns:auto 1fr auto;grid-template-areas:"sigla trilho valor";align-items:center;min-height:var(--toque);cursor:pointer}
+.op-recursos .op-barra .valor{min-width:58px}
+.op-recursos .op-barra:focus-visible{outline:2px solid var(--foco);outline-offset:4px}
+.op-recursos .op-barra.pv .trilho{height:22px}
+.op-recursos .op-barra.pv .sigla{font-size:19px}
+.op-recursos .op-barra.pv .valor{font-size:24px}
+.op-barra.inicial *,.op-recursos.inicial *{transition:none!important}
+
+/* ── Perícias: lista rolável com botão de dado ── */
+.op-pericias{display:flex;flex-direction:column;background:var(--fundo-100);min-height:0}
+.op-pericias .cab,.op-pericia{display:grid;grid-template-columns:1fr 40px 48px var(--toque);align-items:center;column-gap:var(--space-2)}
+.op-pericias .cab{padding:var(--space-2) var(--space-3) var(--space-1);font:700 11px/14px var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--texto-2)}
+.op-pericias .cab span:nth-child(n+2){text-align:center}
+.op-pericias .corpo{position:relative;flex:1;min-height:0}
+.op-pericias .lista{list-style:none;margin:0;padding:0 22px 0 var(--space-3);height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  -webkit-mask:linear-gradient(#000 0 calc(100% - 16px),transparent);mask:linear-gradient(#000 0 calc(100% - 16px),transparent)}
+.op-pericias .lista::-webkit-scrollbar{display:none}
+/* barra de rolagem de pincel (desenhada, igual em Android, iOS e desktop) */
+.op-rolagem{position:absolute;top:4px;bottom:20px;right:4px;width:12px;touch-action:none}
+.op-rolagem::before{content:"";position:absolute;inset:0 3px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 200' preserveAspectRatio='none'%3E%3Cpath fill='%236b6862' d='M1.9 0.0 L1.7 6.7 L1.4 13.3 L0.4 20.0 L1.5 26.7 L1.5 33.3 L1.0 40.0 L1.1 46.7 L0.4 53.3 L0.7 60.0 L1.3 66.7 L1.4 73.3 L1.1 80.0 L0.4 86.7 L0.7 93.3 L1.6 100.0 L0.7 106.7 L1.0 113.3 L0.6 120.0 L1.2 126.7 L1.5 133.3 L0.8 140.0 L0.6 146.7 L0.8 153.3 L0.4 160.0 L0.8 166.7 L1.4 173.3 L0.8 180.0 L1.4 186.7 L1.8 193.3 L1.9 200.0 L4.1 200.0 L4.2 193.3 L4.4 186.7 L5.0 180.0 L5.0 173.3 L4.8 166.7 L5.2 160.0 L5.1 153.3 L4.5 146.7 L4.6 140.0 L4.8 133.3 L5.6 126.7 L5.5 120.0 L5.2 113.3 L5.6 106.7 L5.4 100.0 L4.7 93.3 L5.4 86.7 L4.6 80.0 L4.6 73.3 L4.6 66.7 L5.5 60.0 L4.7 53.3 L5.1 46.7 L4.7 40.0 L4.5 33.3 L5.2 26.7 L5.0 20.0 L5.1 13.3 L4.6 6.7 L4.1 0.0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.7}
+.op-rolagem .pega{position:absolute;left:0;width:12px;top:0;height:40px;min-height:32px;cursor:grab;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 200' preserveAspectRatio='none'%3E%3Cpath fill='%23ece7dd' d='M3.2 0.0 L2.7 7.7 L1.3 15.4 L0.2 23.1 L1.3 30.8 L0.0 38.5 L0.0 46.2 L1.5 53.8 L2.2 61.5 L1.4 69.2 L0.2 76.9 L1.1 84.6 L0.3 92.3 L-0.1 100.0 L0.9 107.7 L1.0 115.4 L1.0 123.1 L0.9 130.8 L2.2 138.5 L1.8 146.2 L0.6 153.8 L0.5 161.5 L1.6 169.2 L1.8 176.9 L2.3 184.6 L1.8 192.3 L3.2 200.0 L8.8 200.0 L9.4 192.3 L11.4 184.6 L10.7 176.9 L10.8 169.2 L10.0 161.5 L10.4 153.8 L11.5 146.2 L12.2 138.5 L10.5 130.8 L11.4 123.1 L11.3 115.4 L11.8 107.7 L10.9 100.0 L10.4 92.3 L9.9 84.6 L9.8 76.9 L11.3 69.2 L12.1 61.5 L9.9 53.8 L11.7 46.2 L10.5 38.5 L11.7 30.8 L11.0 23.1 L10.9 15.4 L9.7 7.7 L8.8 0.0Z'/%3E%3Cpath fill='%230a0a0b' opacity='.25' d='M4 30 L4.6 80 L4 120 M7.5 60 L7.8 140'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  filter:drop-shadow(0 0 3px rgba(10,10,11,.8));transition:filter .15s}
+.op-rolagem .pega:active,.op-rolagem.arrastando .pega{cursor:grabbing;filter:drop-shadow(0 0 6px rgba(236,231,221,.35))}
+.op-rolagem[hidden]{display:none}
+.op-pericia{min-height:var(--toque);border-bottom:1px solid var(--linha)}
+.op-pericia .nome{font:500 14px/18px var(--font-sans);letter-spacing:.02em;text-transform:uppercase;color:var(--texto-2)}
+.op-pericia.treinada .nome{color:var(--texto);font-weight:700}
+.op-pericia .marca{font-style:normal;font-size:10px;margin-left:3px;vertical-align:super;color:var(--texto-3)}
+.op-pericia .atr{font:700 13px var(--font-display);text-align:center;color:var(--texto-3)}
+.op-pericia .bonus{height:30px;display:grid;place-items:center;border:1px solid var(--linha-forte);background:var(--fundo-300);
+  font:700 17px/1 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--texto-2)}
+.op-pericia.treinada .bonus{color:var(--texto);border-color:var(--texto-2)}
+.op-pericias .legenda{margin:0;padding:var(--space-2) var(--space-3);font:400 11px var(--font-sans);font-style:italic;color:var(--texto-3)}
+.op-dado{width:var(--toque);height:var(--toque);display:grid;place-items:center;padding:0;background:none;border:0;cursor:pointer;color:var(--papel);border-radius:var(--radius-sm)}
+.op-dado svg{width:28px;height:28px;overflow:visible}
+.op-dado .d20-c{fill:var(--fundo-200);stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.op-dado .d20-f{fill:currentColor;opacity:.18}
+.op-dado .d20-l{fill:none;stroke:currentColor;stroke-width:1;stroke-linejoin:round;opacity:.8}
+.op-dado:hover,.op-dado:active{color:var(--acento-texto)}
+.op-dado:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.op-dado.rolando svg{animation:op-rolar .5s cubic-bezier(.3,.7,.3,1)}
+@keyframes op-rolar{0%{transform:rotate(0) scale(1)}40%{transform:rotate(200deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.op-dado.rolando svg{animation:none}}
