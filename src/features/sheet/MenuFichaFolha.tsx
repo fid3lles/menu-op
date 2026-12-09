@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { downloadCharacterJson } from '@/lib/characterIO'
-import { apagarRetrato } from '@/lib/retratoStorage'
+import { apagarTodasMidias } from '@/lib/midiaStorage'
 import { useCharacterStore } from '@/store/characterStore'
 import type { Character } from '@/types/character'
 import { Folha } from './Folha'
@@ -24,7 +24,7 @@ export function MenuFichaFolha({ character, onFechar }: Props) {
           <button
             className="op-btn"
             onClick={() => {
-              void apagarRetrato()
+              void apagarTodasMidias()
               clearCharacter()
             }}
           >

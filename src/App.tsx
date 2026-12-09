@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { RotateDeviceOverlay } from '@/components/RotateDeviceOverlay'
+import { TelaRolagem } from '@/features/dice/TelaRolagem'
 import { OnboardingScreen } from '@/features/onboarding/OnboardingScreen'
 import { WelcomeScreen } from '@/features/onboarding/WelcomeScreen'
 import { SheetScreen } from '@/features/sheet/SheetScreen'
@@ -12,6 +13,8 @@ export default function App() {
   return (
     <div className="h-full">
       <RotateDeviceOverlay />
+      {/* Dice tray: aparece por cima de qualquer tela quando algo pede uma rolagem. */}
+      <TelaRolagem />
       {character ? (
         // A ficha ocupa a tela inteira e cuida das próprias áreas seguras.
         <SheetScreen character={character} />

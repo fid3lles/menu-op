@@ -1,0 +1,73 @@
+/* Dice tray 3D: bandeja à esquerda, painel do resultado à direita. */
+.op-dados-fundo {
+  position: fixed; inset: 0; z-index: 45;
+  display: grid; grid-template-columns: minmax(0, 1fr) 276px; gap: var(--space-3);
+  padding: max(var(--space-3), env(safe-area-inset-top, 0px)) max(var(--space-3), env(safe-area-inset-right, 0px))
+    max(var(--space-3), env(safe-area-inset-bottom, 0px)) max(var(--space-3), env(safe-area-inset-left, 0px));
+  background: rgba(10, 10, 11, 0.78);
+  animation: op-aparecer 0.15s ease-out;
+}
+.op-dados-bandeja {
+  position: relative; min-height: 0; overflow: hidden;
+  background: #0d0c0e; border: 1px solid var(--linha); box-shadow: var(--elevacao), inset 0 0 40px rgba(0, 0, 0, 0.8);
+  touch-action: none; cursor: default;
+}
+.op-dados-bandeja.rolando { cursor: pointer; }
+.op-dados-bandeja canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.op-dados-bandeja canvas { z-index: 0; }
+/* Aviso na frente da bandeja 3D: etiqueta escura, sempre legível sobre o feltro e a borda. */
+.op-dados-bandeja .dica {
+  position: absolute; z-index: 2; left: 50%; bottom: var(--space-3); transform: translateX(-50%);
+  padding: 6px 12px; white-space: nowrap; pointer-events: none;
+  background: rgba(10, 10, 11, 0.82); border: 1px solid var(--linha-forte); border-radius: var(--radius-full);
+  font: 400 12px/1 var(--font-maquina); letter-spacing: 0.06em; color: var(--texto-2);
+  animation: op-dados-dica 1.6s ease-in-out infinite;
+}
+@keyframes op-dados-dica { 50% { opacity: 0.55; } }
+
+/* Painel do resultado: sempre com a altura inteira da bandeja, para não mudar de tamanho entre
+   "rolando" e o resultado. O conteúdo fica no topo e o botão "Rolar" sempre na base. */
+.op-dados-painel {
+  position: relative; min-height: 0; overflow-y: auto; align-self: stretch; height: 100%;
+  background: var(--fundo-100); box-shadow: var(--elevacao); border: 1px solid var(--linha);
+  padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3);
+  animation: op-subir 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.op-dados-painel .fechar {
+  position: absolute; top: 0; right: 0; width: var(--toque); height: var(--toque);
+  display: grid; place-items: center; padding: 0; border: 0; background: none;
+  color: var(--texto-2); font-size: 26px; line-height: 1; cursor: pointer;
+}
+.op-dados-painel .fechar:focus-visible { outline: 2px solid var(--foco); outline-offset: -4px; }
+.op-dados-painel .op-maquina { word-break: break-word; }
+.op-dados-painel .acoes { margin-top: auto; }
+.op-dados-painel .h { min-height: 56px; }
+/* Reserva de espaço enquanto os dados rolam. */
+.op-rolagem-res .dd.esperando span { color: transparent; border-style: dashed; background: none; animation: op-dados-dica 1.2s ease-in-out infinite; }
+.op-dados-painel .op-maquina.esperando { color: var(--texto-3); }
+
+/* Total: números tabulares para a contagem não balançar; ao parar, um pequeno "pulo". */
+.op-dados-painel .t { font-variant-numeric: tabular-nums; display: inline-block; }
+.op-dados-painel .t.pronto { animation: op-total-pronto 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes op-total-pronto { from { transform: scale(1.12); } }
+/* Crítico: brilho vermelho que respira devagar depois da contagem. */
+.op-dados-painel .t.brilho {
+  color: var(--acento-texto);
+  animation: op-total-pronto 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), op-respirar 2.2s ease-in-out 0.25s infinite;
+}
+@keyframes op-respirar {
+  0%, 100% { text-shadow: 0 0 8px rgba(184, 29, 44, 0.45), 0 0 2px rgba(232, 93, 104, 0.5); transform: scale(1); }
+  50% { text-shadow: 0 0 22px rgba(232, 93, 104, 0.95), 0 0 46px rgba(184, 29, 44, 0.7), 0 0 4px rgba(255, 220, 220, 0.6); transform: scale(1.05); }
+}
+.op-rolagem-res .dd .x { opacity: 0.45; text-decoration: line-through; }
+.op-dados-painel .op-btn:disabled { opacity: 0.4; }
+
+@media (max-width: 700px) {
+  .op-dados-fundo { grid-template-columns: minmax(0, 1fr) 230px; }
+  .op-rolagem-res .t { font-size: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .op-dados-fundo, .op-dados-painel, .op-dados-bandeja .dica, .op-rolagem-res .dd.esperando span, .op-dados-painel .t.pronto { animation: none; }
+  /* Sem movimento: o brilho do crítico fica aceso, parado. */
+  .op-dados-painel .t.brilho { animation: none; text-shadow: 0 0 18px rgba(232, 93, 104, 0.85), 0 0 36px rgba(184, 29, 44, 0.6); }
+}

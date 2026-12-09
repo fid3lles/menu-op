@@ -1,6 +1,8 @@
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
+import type { MouseEvent } from 'react'
+import { BarraDePincel } from '@/components/BarraDePincel'
 import { ATRIBUTOS, PERICIAS, type PericiaId } from '@/data/pericias'
 import { periciaDe, type Character } from '@/types/character'
+import { useBarraDePincel } from '@/lib/useBarraDePincel'
 import { D20 } from './arte'
 
 interface Props {
@@ -69,84 +71,9 @@ export function Pericias({ character, onRolar }: Props) {
             )
           })}
         </ul>
-        <div className="op-rolagem" aria-hidden="true" ref={barra.trilho} onPointerDown={barra.tocarTrilho}>
-          <div
-            className="pega"
-            ref={barra.pega}
-            onPointerDown={barra.iniciar}
-            onPointerMove={barra.mover}
-            onPointerUp={barra.soltar}
-            onPointerCancel={barra.soltar}
-          />
-        </div>
+        <BarraDePincel barra={barra} />
       </div>
       <p className="legenda">✚ Penalidade de carga · * Somente treinada</p>
     </section>
   )
-}
-
-/** Barra de rolagem de pincel: a nativa fica escondida e esta é desenhada igual em todo aparelho. */
-function useBarraDePincel() {
-  const lista = useRef<HTMLUListElement>(null)
-  const trilho = useRef<HTMLDivElement>(null)
-  const pega = useRef<HTMLDivElement>(null)
-  const arrasto = useRef<{ y0: number; s0: number } | null>(null)
-
-  useEffect(() => {
-    const l = lista.current
-    const bar = trilho.current
-    const p = pega.current
-    if (!l || !bar || !p) return
-
-    const atualizar = () => {
-      const vis = l.clientHeight
-      const tot = l.scrollHeight
-      bar.hidden = tot <= vis + 1
-      if (bar.hidden) return
-      const H = bar.clientHeight
-      const h = Math.max(32, (H * vis) / tot)
-      const y = ((H - h) * l.scrollTop) / (tot - vis)
-      p.style.height = `${h}px`
-      p.style.transform = `translateY(${y}px)`
-    }
-
-    l.addEventListener('scroll', atualizar, { passive: true })
-    const ro = new ResizeObserver(atualizar)
-    ro.observe(l)
-    atualizar()
-    return () => {
-      l.removeEventListener('scroll', atualizar)
-      ro.disconnect()
-    }
-  }, [])
-
-  return {
-    lista,
-    trilho,
-    pega,
-    iniciar(e: PointerEvent<HTMLDivElement>) {
-      const l = lista.current
-      if (!l) return
-      arrasto.current = { y0: e.clientY, s0: l.scrollTop }
-      e.currentTarget.setPointerCapture(e.pointerId)
-      trilho.current?.classList.add('arrastando')
-    },
-    mover(e: PointerEvent<HTMLDivElement>) {
-      const l = lista.current
-      const bar = trilho.current
-      if (!arrasto.current || !l || !bar) return
-      const H = bar.clientHeight - e.currentTarget.offsetHeight
-      l.scrollTop = arrasto.current.s0 + ((e.clientY - arrasto.current.y0) * (l.scrollHeight - l.clientHeight)) / H
-    },
-    soltar() {
-      arrasto.current = null
-      trilho.current?.classList.remove('arrastando')
-    },
-    tocarTrilho(e: PointerEvent<HTMLDivElement>) {
-      const l = lista.current
-      if (e.target !== e.currentTarget || !l) return
-      const r = e.currentTarget.getBoundingClientRect()
-      l.scrollTop = ((e.clientY - r.top) / r.height) * (l.scrollHeight - l.clientHeight)
-    },
-  }
 }

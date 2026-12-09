@@ -1,0 +1,142 @@
+/* Menu OP — Tela de Inventário: encaixe no layout do app (o visual vem de op-inventario-ds.css). */
+
+/* A tela nunca rola (foco em campos dentro de folhas animadas não pode deslocá-la). */
+.op-tela { overflow: clip; }
+
+/* Miolo entre o cabeçalho e o rodapé: Lista 58% · Detalhes 42%, com as mesmas margens da ficha. */
+.op-miolo {
+  display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); gap: var(--space-4);
+  padding: var(--space-2) var(--margem-dir) var(--space-2) var(--margem-esq);
+  min-height: 0;
+}
+.op-miolo > * { min-height: 0; }
+.op-inventario .op-item { touch-action: pan-y; }
+
+/* Linhas com respiro interno: o ícone e o número de espaços não encostam no realce da seleção.
+   O cabeçalho das colunas ganha o mesmo deslocamento para continuar alinhado. */
+.op-item { padding: 0 var(--space-3); }
+.op-itens-cab { padding-left: calc(var(--space-3) * 2); padding-right: calc(26px + var(--space-3)); }
+/* Seleção: fundo mais claro e um contorno discreto (o design usava papel cheio, forte demais). */
+.op-item.sel { box-shadow: inset 0 0 0 1px rgba(236, 231, 221, 0.28); }
+
+/* Carga: o selo e a linha de penalidades sempre ocupam o seu espaço (só ficam invisíveis),
+   para o indicador não mudar de tamanho quando a carga passa do limite. */
+.op-carga .aviso, .op-carga.sobre .aviso, .op-carga.maximo .aviso { display: inline-grid; justify-items: center; }
+.op-carga .aviso { visibility: hidden; }
+.op-carga .aviso > span { grid-area: 1 / 1; visibility: hidden; }
+.op-carga.sobre .aviso, .op-carga.maximo .aviso { visibility: visible; }
+.op-carga .aviso > span.on { visibility: visible; }
+.op-carga .dica, .op-carga.sobre .dica, .op-carga.maximo .dica { display: block; }
+.op-carga .dica { visibility: hidden; }
+/* Espaço para até "88/88 espaços": o número crescer de dígito não mexe no indicador. */
+.op-carga .num { min-width: 96px; }
+.op-carga.sobre .dica, .op-carga.maximo .dica { visibility: visible; }
+.op-inventario .op-item.arrastando { background: var(--fundo-300); }
+.op-inventario .lista > .op-cat-grupo { list-style: none; }
+
+/* Folha lateral: entra pela direita e respeita a área segura. */
+.op-folha-lateral { width: min(440px, 100%); padding-right: env(safe-area-inset-right, 0px); }
+.op-folha-lateral.on { animation: op-entrar-lateral 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes op-entrar-lateral { from { transform: translateX(105%); } }
+.op-folha-lateral .nota { margin: 6px 0 0; font: 400 11px/14px var(--font-sans); color: var(--texto-3); }
+.op-folha-lateral .img-troca .op-link { margin-left: var(--space-2); }
+.op-folha-lateral .melhorias { gap: 6px; }
+.op-folha-lateral .linha-melhoria { display: flex; gap: 6px; }
+.op-folha-lateral .linha-melhoria input:first-child { flex: 1; min-width: 0; }
+.op-folha-lateral .linha-melhoria input:nth-child(2) { flex: 2; min-width: 0; }
+.op-folha-lateral .linha-melhoria .tirar {
+  flex: none; width: 38px; min-height: 38px; padding: 0; border: 1px solid var(--linha-forte); background: none;
+  color: var(--texto-2); font: 400 20px/1 var(--font-sans); cursor: pointer;
+}
+.op-folha-lateral .linha-melhoria .tirar:hover { color: var(--acento-texto); border-color: var(--acento-texto); }
+.op-folha-lateral .op-chips { flex-wrap: wrap; }
+
+/* Modal do catálogo respeita o entalhe da câmera. */
+.op-modal {
+  inset: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+
+@media (max-width: 760px) {
+  .op-miolo { gap: var(--space-3); }
+  .op-catalogo .op-modal-cab h2 { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .op-folha-lateral.on { animation: none; }
+}
+
+/* Respiro entre o topo do inventário e a borda do painel; faixa e indicador alinhados pelo topo. */
+.op-inventario .topo { align-items: flex-start; padding-top: var(--space-3); }
+.op-inventario .topo .op-faixa { margin-top: 0; }
+
+/* Contorno da imagem do item mais discreto nos detalhes. */
+.op-det-img { border-color: rgba(236, 231, 221, 0.32); box-shadow: inset 0 0 0 3px var(--fundo-000), inset 0 0 0 4px rgba(236, 231, 221, 0.14); }
+
+/* Botão Editar fixo no canto superior direito, flutuando sobre o conteúdo:
+   a descrição ganha a altura que o rodapé ocupava. */
+.op-det-acoes.flutuante { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 2; padding: 0; border-top: 0; }
+.op-det-acoes.flutuante .op-btn2 {
+  min-height: 32px; padding: 0 var(--space-3); font-size: 12px;
+  background: rgba(18, 18, 20, 0.92);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+/* O nome do item não passa por baixo do botão. */
+.op-detalhes.com-flutuante .op-det-topo { padding-right: 104px; }
+/* Nomes longos ficam menores e quebram com hífen em vez de vazar por baixo do botão. */
+.op-detalhes.com-flutuante .op-det-nome { min-width: 0; hyphens: auto; overflow-wrap: break-word; }
+.op-detalhes.com-flutuante .op-det-nome.longo { font-size: 16px; }
+
+/* Cabeçalho compacto: aparece aos poucos conforme o topo (imagem, nome, selos) sai de vista,
+   acompanhando o botão Editar; some de novo ao voltar para cima. */
+.op-detalhes.com-flutuante .op-det-topo { opacity: calc(1 - var(--p, 0) * 1.6); }
+.op-det-compacto {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 1;
+  height: 48px; display: flex; align-items: center; gap: var(--space-2);
+  padding: 0 116px 0 var(--space-4);
+  background: rgba(18, 18, 20, 0.96);
+  border-bottom: 1px solid rgba(236, 231, 221, calc(var(--p, 0) * 0.12));
+  box-shadow: 0 6px 14px rgba(0, 0, 0, calc(var(--p, 0) * 0.45));
+  opacity: var(--p, 0);
+  transform: translateY(calc((1 - var(--p, 0)) * -8px));
+  pointer-events: none;
+}
+.op-det-compacto .op-det-img { flex: none; width: 32px; height: 32px; border-width: 1px; box-shadow: none; }
+.op-det-compacto .op-det-img svg { width: 20px; height: 20px; }
+.op-det-compacto .op-det-img img { inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); }
+.op-det-compacto > span {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 800 16px/1.1 var(--font-display); letter-spacing: 0.03em; color: var(--texto);
+}
+.op-detalhes.compacto .op-det-compacto { pointer-events: auto; }
+
+/* Bandeja de edição: só Remover e Salvar, à direita (fechar fica no X do cabeçalho e no véu),
+   e a borda lateral mais discreta. */
+.op-folha-lateral { border-left-color: rgba(236, 231, 221, 0.22); }
+.op-folha-lateral .acoes { justify-content: flex-end; }
+.op-folha-lateral .acoes .op-btn2.cheio { margin-left: 0; }
+
+/* Popup de confirmação ao remover um item. */
+.op-confirma-veu {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center; padding: var(--space-4);
+  background: rgba(10, 10, 11, 0.72);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  animation: op-confirma-veu 0.18s ease-out;
+}
+.op-confirma-pop {
+  width: min(360px, 100%);
+  padding: var(--space-4);
+  background: var(--fundo-100);
+  border: 1px solid var(--acento-texto);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+  animation: op-confirma-pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.op-confirma-pop h2 { margin: 0 0 var(--space-2); font: 800 16px/1.1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--acento-texto); }
+.op-confirma-pop p { margin: 0; font: 400 14px/20px var(--font-sans); color: var(--texto); }
+.op-confirma-pop .botoes { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); }
+@keyframes op-confirma-veu { from { opacity: 0; } }
+@keyframes op-confirma-pop { from { opacity: 0; transform: scale(0.94); } }
+@media (prefers-reduced-motion: reduce) {
+  .op-confirma-veu, .op-confirma-pop { animation: none; }
+}

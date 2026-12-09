@@ -7,7 +7,7 @@
 .op-leque {
   --tam: 88px;      /* diâmetro do botão */
   --fora: 26px;     /* quanto do botão fica fora da tela, à direita e embaixo */
-  --r0: 64px;       /* distância do centro do botão até o fim de cada texto */
+  --r0: 84px;       /* distância do centro do botão até o fim de cada texto */
   position: absolute;
   right: calc(var(--fora) * -1);
   bottom: calc(var(--fora) * -1);

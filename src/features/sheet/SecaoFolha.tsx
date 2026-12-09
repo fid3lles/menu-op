@@ -8,7 +8,7 @@ interface Props {
 
 /** Provisório: as seções do menu em leque ainda não têm tela própria. */
 export function SecaoFolha({ secao, onFechar }: Props) {
-  const s = SECOES_MENU.find((x) => x.id === secao)!
+  const s = SECOES_MENU.find((x) => x.id === secao) ?? { nome: 'Seção' }
   return (
     <Folha rotulo={s.nome} className="op-menu-ficha" onFechar={onFechar}>
       <div className="titulo">{s.nome}</div>

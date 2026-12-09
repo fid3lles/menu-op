@@ -8,6 +8,7 @@ import {
   type Recurso,
   type RecursoKey,
 } from '@/types/character'
+import type { DadosArma, ItemInventario } from '@/types/itens'
 
 const ATTRIBUTE_KEYS: AttributeKey[] = ['agi', 'for', 'int', 'pre', 'vig']
 const RECURSO_KEYS: RecursoKey[] = ['pv', 'san', 'pe']
@@ -40,6 +41,53 @@ function lerDefesa(data: unknown): DefesaFicha | undefined {
   const out: DefesaFicha = {}
   for (const k of ['equip', 'outros', 'bloqueio', 'esquiva'] as const) {
     if (isNumber(data[k])) out[k] = Math.trunc(data[k])
+  }
+  return out
+}
+
+const GRUPOS_ITEM = ['arma', 'protecao', 'municao', 'acessorio', 'explosivo', 'operacional', 'paranormal', 'amaldicoado']
+const texto = (v: unknown) => (typeof v === 'string' && v.trim() ? v : undefined)
+
+/** Mantém só itens com nome; normaliza números e listas. Fotos não vêm no JSON (IN-07). */
+function lerInventario(data: unknown): ItemInventario[] | undefined {
+  if (!Array.isArray(data)) return undefined
+  const out: ItemInventario[] = []
+  for (const d of data) {
+    if (!isRecord(d) || !texto(d.nome)) continue
+    const arma = isRecord(d.arma) ? d.arma : undefined
+    out.push({
+      id: texto(d.id) ?? crypto.randomUUID(),
+      catalogoId: texto(d.catalogoId),
+      grupo: (GRUPOS_ITEM.includes(d.grupo as string) ? d.grupo : 'operacional') as ItemInventario['grupo'],
+      nome: d.nome as string,
+      descricao: texto(d.descricao),
+      categoria: isNumber(d.categoria) ? Math.min(4, Math.max(0, Math.trunc(d.categoria))) : 0,
+      categoriaManual: isNumber(d.categoriaManual) ? Math.min(4, Math.max(0, Math.trunc(d.categoriaManual))) : undefined,
+      espacos: isNumber(d.espacos) ? Math.max(0, d.espacos) : 1,
+      melhorias: Array.isArray(d.melhorias)
+        ? d.melhorias.filter((m): m is Record<string, unknown> => isRecord(m) && !!texto(m.nome)).map((m) => ({
+            id: texto(m.id),
+            nome: m.nome as string,
+            efeito: texto(m.efeito) ?? '',
+          }))
+        : [],
+      dano: texto(d.dano),
+      tipoDano: texto(d.tipoDano),
+      elemento: texto(d.elemento) as ItemInventario['elemento'],
+      arma: arma
+        ? {
+            tipo: (texto(arma.tipo) ?? 'corpo_a_corpo') as DadosArma['tipo'],
+            proficiencia: (texto(arma.proficiencia) ?? 'simples') as DadosArma['proficiencia'],
+            empunhadura: (texto(arma.empunhadura) ?? 'uma_mao') as DadosArma['empunhadura'],
+            danoSecundario: texto(arma.danoSecundario),
+            criticoMargem: isNumber(arma.criticoMargem) ? arma.criticoMargem : 20,
+            criticoMult: isNumber(arma.criticoMult) ? arma.criticoMult : 2,
+            alcance: texto(arma.alcance) as DadosArma['alcance'],
+            municao: texto(arma.municao),
+            habilidades: Array.isArray(arma.habilidades) ? arma.habilidades.filter((h): h is string => typeof h === 'string') : undefined,
+          }
+        : undefined,
+    })
   }
   return out
 }
@@ -90,6 +138,7 @@ export function parseCharacterJson(text: string): Character {
     pericias: lerPericias(data.pericias),
     recursos: lerRecursos(data.recursos),
     defesa: lerDefesa(data.defesa),
+    inventario: lerInventario(data.inventario),
     criadoEm: typeof data.criadoEm === 'string' ? data.criadoEm : now,
     atualizadoEm: now,
   }

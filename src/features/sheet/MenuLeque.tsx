@@ -3,6 +3,8 @@ import { SECOES_MENU, type SecaoMenu } from '@/data/secoesMenu'
 
 interface Props {
   onEscolher: (secao: SecaoMenu) => void
+  /** Seção aberta agora: no leque, ela dá lugar à opção "Ficha" (voltar para a tela principal). */
+  atual?: SecaoMenu
 }
 
 /**
@@ -10,7 +12,8 @@ interface Props {
  * para onde o leque abre. Aberto, as seções aparecem só como texto, inclinadas como as varetas de um
  * leque, e a seta inverte. Tocar em qualquer lugar que não seja uma opção (ou Esc) fecha.
  */
-export function MenuLeque({ onEscolher }: Props) {
+export function MenuLeque({ onEscolher, atual }: Props) {
+  const opcoes = SECOES_MENU.map((s) => (s.id === atual ? { ...s, id: 'ficha' as const, nome: 'Ficha' } : s))
   const [aberto, setAberto] = useState(false)
   const botao = useRef<HTMLButtonElement>(null)
   const primeira = useRef<HTMLButtonElement>(null)
@@ -32,7 +35,7 @@ export function MenuLeque({ onEscolher }: Props) {
     <div className={`op-leque${aberto ? ' aberto' : ''}`}>
       <div className="veu" onPointerDown={() => setAberto(false)} />
       <nav className="opcoes" aria-label="Seções da ficha" aria-hidden={!aberto}>
-        {SECOES_MENU.map((s, i) => (
+        {opcoes.map((s, i) => (
           <button
             key={s.id}
             ref={i === 0 ? primeira : undefined}

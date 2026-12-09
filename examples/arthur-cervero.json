@@ -6,21 +6,137 @@
   "origem": "Acadêmico",
   "nex": 35,
   "deslocamento": 9,
-  "atributos": { "agi": 1, "for": 1, "int": 3, "pre": 1, "vig": 2 },
+  "atributos": {
+    "agi": 1,
+    "for": 1,
+    "int": 3,
+    "pre": 1,
+    "vig": 2
+  },
   "pericias": {
-    "fortitude": { "grau": 5 },
-    "iniciativa": { "grau": 5 },
-    "investigacao": { "grau": 10 },
-    "ocultismo": { "grau": 5 },
-    "percepcao": { "grau": 5 },
-    "pontaria": { "grau": 5 },
-    "reflexos": { "grau": 5 },
-    "tecnologia": { "grau": 15 },
-    "vontade": { "grau": 5 }
+    "fortitude": {
+      "grau": 5
+    },
+    "iniciativa": {
+      "grau": 5
+    },
+    "investigacao": {
+      "grau": 10
+    },
+    "ocultismo": {
+      "grau": 5
+    },
+    "percepcao": {
+      "grau": 5
+    },
+    "pontaria": {
+      "grau": 5
+    },
+    "reflexos": {
+      "grau": 5
+    },
+    "tecnologia": {
+      "grau": 15
+    },
+    "vontade": {
+      "grau": 5
+    }
   },
   "recursos": {
-    "pv": { "atual": 17, "max": 24 },
-    "san": { "atual": 14, "max": 20 },
-    "pe": { "atual": 5, "max": 8 }
-  }
+    "pv": {
+      "atual": 17,
+      "max": 24
+    },
+    "san": {
+      "atual": 14,
+      "max": 20
+    },
+    "pe": {
+      "atual": 5,
+      "max": 8
+    }
+  },
+  "inventario": [
+    {
+      "id": "item-revolver",
+      "catalogoId": "arma:revolver",
+      "grupo": "arma",
+      "nome": "Revólver",
+      "categoria": 1,
+      "espacos": 1,
+      "descricao": "Revólver .38 herdado do tio, com o cabo de madeira rachado.",
+      "melhorias": [],
+      "dano": "2d6",
+      "tipoDano": "Balístico",
+      "arma": {
+        "tipo": "fogo",
+        "proficiencia": "simples",
+        "empunhadura": "leve",
+        "criticoMargem": 19,
+        "criticoMult": 3,
+        "alcance": "curto",
+        "municao": "Balas curtas"
+      }
+    },
+    {
+      "id": "item-faca",
+      "catalogoId": "arma:faca",
+      "grupo": "arma",
+      "nome": "Faca",
+      "categoria": 0,
+      "espacos": 1,
+      "descricao": "Faca de combate com a lâmina gasta; presente do mentor.",
+      "melhorias": [
+        {
+          "id": "perigosa",
+          "nome": "Perigosa",
+          "efeito": "+2 na margem de ameaça."
+        }
+      ],
+      "dano": "1d4",
+      "tipoDano": "Corte",
+      "arma": {
+        "tipo": "corpo_a_corpo",
+        "proficiencia": "simples",
+        "empunhadura": "leve",
+        "criticoMargem": 19,
+        "criticoMult": 2,
+        "alcance": "curto",
+        "habilidades": [
+          "agil",
+          "arremessavel"
+        ]
+      }
+    },
+    {
+      "id": "item-balas",
+      "catalogoId": "municao:balas-curtas",
+      "grupo": "municao",
+      "nome": "Balas curtas",
+      "categoria": 0,
+      "espacos": 1,
+      "descricao": "Dura 2 cenas. Usada em pistolas, revólveres, submetralhadoras.",
+      "melhorias": []
+    },
+    {
+      "id": "item-kit",
+      "catalogoId": "acessorio:kit-de-pericia",
+      "grupo": "acessorio",
+      "nome": "Kit de Investigação",
+      "categoria": 0,
+      "espacos": 1,
+      "descricao": "Kit de perícia (Investigação): lupa, pinças, sacos de evidência e luvas.",
+      "melhorias": []
+    },
+    {
+      "id": "item-componentes",
+      "catalogoId": "paranormal:componentes-ritualisticos-de-elemento",
+      "grupo": "paranormal",
+      "nome": "Componentes ritualísticos de Conhecimento",
+      "categoria": 0,
+      "espacos": 1,
+      "descricao": "Necessários para conjurar rituais de Conhecimento.",
+      "melhorias": []
+    }
+  ]
 }

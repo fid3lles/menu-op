@@ -2,6 +2,9 @@
  * Rolador de testes — regras do livro v1.3 e decisões DR-03..DR-05 do PLANEJAMENTO.
  * Teste = N d20 (atributo ± dados de bônus/penalidade), fica com o maior (ou o pior nos casos
  * de atributo 0 / penalidade que zeraria os dados), soma grau de treinamento e bônus fixos.
+ *
+ * O teste é feito em duas etapas para que os valores venham da física do dice tray:
+ * `planejarTeste` diz quantos d20 jogar e `resolverTeste` aplica as regras aos valores que caíram.
  */
 
 export interface ParametrosTeste {
@@ -14,6 +17,15 @@ export interface ParametrosTeste {
 }
 
 export type MotivoEscolha = 'maior' | 'atributo-zero' | 'penalidade'
+
+export interface PlanoTeste {
+  /** Quantos d20 jogar. */
+  n: number
+  pegarPior: boolean
+  motivo: MotivoEscolha
+  grau: number
+  bonusFixo: number
+}
 
 export interface ResultadoTeste {
   dados: number[]
@@ -29,10 +41,7 @@ export interface ResultadoTeste {
   natural20: boolean
 }
 
-export function rolarTeste(
-  { atributo, bonusDados = 0, bonusFixo = 0, grau = 0 }: ParametrosTeste,
-  rng: () => number = Math.random,
-): ResultadoTeste {
+export function planejarTeste({ atributo, bonusDados = 0, bonusFixo = 0, grau = 0 }: ParametrosTeste): PlanoTeste {
   let n: number
   let pegarPior = false
   let motivo: MotivoEscolha = 'maior'
@@ -54,24 +63,37 @@ export function rolarTeste(
     }
   }
 
-  const dados = Array.from({ length: n }, () => 1 + Math.floor(rng() * 20))
-  const escolhido = pegarPior ? Math.min(...dados) : Math.max(...dados)
-  const indice = dados.indexOf(escolhido)
+  return { n, pegarPior, motivo, grau, bonusFixo }
+}
 
+/** Aplica as regras do teste aos valores dos d20 (vindos da física ou de um sorteio). */
+export function resolverTeste(plano: PlanoTeste, dados: number[]): ResultadoTeste {
+  if (dados.length !== plano.n) throw new Error(`Esperava ${plano.n} d20, recebeu ${dados.length}.`)
+  const escolhido = plano.pegarPior ? Math.min(...dados) : Math.max(...dados)
+  const indice = dados.indexOf(escolhido)
   return {
     dados,
     indice,
     escolhido,
-    pegarPior,
-    motivo,
-    grau,
-    bonusFixo,
-    total: escolhido + grau + bonusFixo,
+    pegarPior: plano.pegarPior,
+    motivo: plano.motivo,
+    grau: plano.grau,
+    bonusFixo: plano.bonusFixo,
+    total: escolhido + plano.grau + plano.bonusFixo,
     natural20: escolhido === 20,
   }
 }
 
-const sinal = (v: number) => (v < 0 ? `− ${Math.abs(v)}` : `+ ${v}`)
+/** Rolagem sem física (sorteio puro). Útil para testes e para quando o 3D não estiver disponível. */
+export function rolarTeste(params: ParametrosTeste, rng: () => number = Math.random): ResultadoTeste {
+  const plano = planejarTeste(params)
+  return resolverTeste(
+    plano,
+    Array.from({ length: plano.n }, () => 1 + Math.floor(rng() * 20)),
+  )
+}
+
+export const sinal = (v: number) => (v < 0 ? `− ${Math.abs(v)}` : `+ ${v}`)
 
 /** Soma detalhada, ex.: `2d20 [14, 7] → 14 + 5 (Treinado) = 19`. */
 export function somaDetalhada(r: ResultadoTeste, nomeGrau?: string) {

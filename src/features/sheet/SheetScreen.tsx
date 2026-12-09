@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react'
+import { pedidoDeTeste, useRolagem } from '@/features/dice/rolagem'
 import { ATRIBUTOS, PERICIAS, nomeDoGrau, type PericiaId } from '@/data/pericias'
 import { RECURSOS } from '@/data/recursos'
 import type { SecaoMenu } from '@/data/secoesMenu'
-import { rolarTeste, type ParametrosTeste } from '@/lib/dice'
+import type { ParametrosTeste } from '@/lib/dice'
 import { useCharacterStore } from '@/store/characterStore'
 import {
   DESLOCAMENTO_PADRAO,
@@ -22,15 +23,10 @@ import { Pericias } from './Pericias'
 import { Recursos } from './Recursos'
 import { Retrato } from './Retrato'
 import { SecaoFolha } from './SecaoFolha'
-import { RolagemFolha, type Rolagem } from './RolagemFolha'
+import { TelaInventario } from '@/features/inventario/TelaInventario'
 
 interface Props {
   character: Character
-}
-
-interface RolagemAtual extends Rolagem {
-  params: ParametrosTeste
-  atributo: AttributeKey
 }
 
 /**
@@ -39,10 +35,13 @@ interface RolagemAtual extends Rolagem {
  */
 export function SheetScreen({ character }: Props) {
   const updateCharacter = useCharacterStore((s) => s.updateCharacter)
-  const [rolagem, setRolagem] = useState<RolagemAtual | null>(null)
+  /** Atributo da rolagem aberta no dice tray (destaca o disco). */
+  const atributoRolando = useRolagem((s) => s.pedido?.origem) as AttributeKey | undefined
   const [ajuste, setAjuste] = useState<RecursoKey | null>(null)
   const [menu, setMenu] = useState(false)
   const [secao, setSecao] = useState<SecaoMenu | null>(null)
+  /** Miolo mostrado entre o cabeçalho e o rodapé (que não mudam). */
+  const [tela, setTela] = useState<'ficha' | 'inventario'>('ficha')
 
   const recursos = {
     pv: recursoDe(character, 'pv'),
@@ -52,8 +51,13 @@ export function SheetScreen({ character }: Props) {
   const deslocamento = character.deslocamento ?? DESLOCAMENTO_PADRAO
   const nex = character.nex ?? NEX_PADRAO
 
+  function escolherSecao(s: SecaoMenu) {
+    if (s === 'ficha' || s === 'inventario') setTela(s)
+    else setSecao(s)
+  }
+
   function rolar(titulo: string, atributo: AttributeKey, params: ParametrosTeste, nomeGrau?: string) {
-    setRolagem({ id: Date.now(), titulo, atributo, params, nomeGrau, resultado: rolarTeste(params) })
+    useRolagem.getState().rolar(pedidoDeTeste(titulo, params, nomeGrau, atributo))
   }
 
   function rolarAtributo(key: AttributeKey) {
@@ -72,7 +76,6 @@ export function SheetScreen({ character }: Props) {
     )
   }
 
-  const fecharRolagem = useCallback(() => setRolagem(null), [])
   const fecharAjuste = useCallback(() => setAjuste(null), [])
   const fecharMenu = useCallback(() => setMenu(false), [])
   const fecharSecao = useCallback(() => setSecao(null), [])
@@ -122,29 +125,30 @@ export function SheetScreen({ character }: Props) {
         </div>
       </header>
 
-      <main className="op-corpo">
-        <div className="col-atr">
-          <Atributos valores={character.atributos} ativo={rolagem?.atributo} onRolar={rolarAtributo} />
-          <Defesa character={character} onMudar={(defesa) => updateCharacter({ defesa })} />
-        </div>
-        <div className="col-foto">
-          <Retrato />
-        </div>
-        <div className="col-per">
-          <Pericias character={character} onRolar={rolarPericia} />
-        </div>
-      </main>
-
-      <Recursos valores={recursos} onAbrir={setAjuste} onMenu={setSecao} />
-
-      {rolagem && (
-        <RolagemFolha
-          key={rolagem.id}
-          rolagem={rolagem}
-          onRolarDeNovo={() => rolar(rolagem.titulo, rolagem.atributo, rolagem.params, rolagem.nomeGrau)}
-          onFechar={fecharRolagem}
-        />
+      {tela === 'inventario' ? (
+        <TelaInventario character={character} />
+      ) : (
+        <main className="op-corpo">
+          <div className="col-atr">
+            <Atributos valores={character.atributos} ativo={atributoRolando} onRolar={rolarAtributo} />
+            <Defesa character={character} onMudar={(defesa) => updateCharacter({ defesa })} />
+          </div>
+          <div className="col-foto">
+            <Retrato />
+          </div>
+          <div className="col-per">
+            <Pericias character={character} onRolar={rolarPericia} />
+          </div>
+        </main>
       )}
+
+      <Recursos
+        valores={recursos}
+        onAbrir={setAjuste}
+        onMenu={escolherSecao}
+        secaoAtual={tela === 'inventario' ? 'inventario' : undefined}
+      />
+
       {recursoAjustado && (
         <AjusteRecursoFolha
           sigla={recursoAjustado.sigla}

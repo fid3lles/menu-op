@@ -3,7 +3,10 @@
 @import './styles/op-componentes.css';
 @import './styles/op-defesa.css';
 @import './styles/op-leque.css';
+@import './styles/op-inventario-ds.css';
+@import './styles/op-inventario.css';
 @import './styles/op-tela.css';
+@import './styles/op-dados.css';
 
 /* Cores do design system expostas ao Tailwind (telas de boas-vindas/onboarding). */
 @theme {

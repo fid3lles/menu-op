@@ -1,4 +1,5 @@
-export type SecaoMenu = 'inventario' | 'rituais' | 'habilidades' | 'combate'
+/** `ficha` = voltar para a tela principal (aparece no lugar da seção em que o jogador está). */
+export type SecaoMenu = 'ficha' | 'inventario' | 'rituais' | 'habilidades' | 'combate'
 
 /**
  * Opções do leque, de cima para a esquerda. `angulo` é a direção da "vareta" a partir do canto

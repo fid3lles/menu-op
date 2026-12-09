@@ -8,10 +8,12 @@ interface Props {
   valores: Record<RecursoKey, Recurso>
   onAbrir: (key: RecursoKey) => void
   onMenu: (secao: SecaoMenu) => void
+  /** Seção aberta agora (o leque troca ela por "Ficha"). */
+  secaoAtual?: SecaoMenu
 }
 
 /** Rodapé fixo com SAN · PV · PE e o botão do MenuLeque. Tocar numa barra abre o ajuste de valor. */
-export function Recursos({ valores, onAbrir, onMenu }: Props) {
+export function Recursos({ valores, onAbrir, onMenu, secaoAtual }: Props) {
   // Sem transições na primeira renderização; liberadas dois frames depois.
   const [inicial, setInicial] = useState(true)
   useEffect(() => {
@@ -28,7 +30,7 @@ export function Recursos({ valores, onAbrir, onMenu }: Props) {
       {RECURSOS.map((r) => (
         <Barra key={r.key} sigla={r.sigla} nome={r.nome} recurso={valores[r.key]} onAbrir={() => onAbrir(r.key)} />
       ))}
-      <MenuLeque onEscolher={onMenu} />
+      <MenuLeque onEscolher={onMenu} atual={secaoAtual} />
     </footer>
   )
 }

@@ -1,4 +1,5 @@
 import type { Grau, PericiaId } from '@/data/pericias'
+import type { ItemInventario } from './itens'
 
 /**
  * Modelo da ficha. Começa enxuto e cresce junto com o onboarding.
@@ -47,6 +48,8 @@ export interface Character {
   pericias?: Partial<Record<PericiaId, PericiaFicha>>
   recursos?: Partial<Record<RecursoKey, Recurso>>
   defesa?: DefesaFicha
+  /** Itens carregados, na ordem do jogador (D-09). */
+  inventario?: ItemInventario[]
   /** Campos livres para homebrew e dados ainda não modelados. */
   notas?: string
   criadoEm: string
