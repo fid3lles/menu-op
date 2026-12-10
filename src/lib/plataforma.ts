@@ -10,6 +10,8 @@ export const ehNativo = Capacitor.isNativePlatform()
  */
 export function iniciarTelaCheiaNativa() {
   if (!ehNativo) return
+  // Marca a plataforma no <html> para ajustes de CSS só do app (ex.: `app-android`).
+  document.documentElement.classList.add(`app-${Capacitor.getPlatform()}`)
   const esconder = () => void SystemBars.hide().catch(() => {})
   esconder()
   document.addEventListener('visibilitychange', () => {

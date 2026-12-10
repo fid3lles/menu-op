@@ -43,6 +43,23 @@
   --folga-canto: 36px;
   --folga-folha: 44px;
 }
+/*
+ * Android: a WebView desenha um brilho/esticada nas pontas de qualquer área rolável quando se
+ * chega ao começo ou ao fim (barras claras nas laterais das fileiras de chips, por exemplo).
+ * `none` tira o efeito; o encadeamento de rolagem continua bloqueado como no `contain`.
+ */
+:root.app-android,
+:root.app-android * { overscroll-behavior: none !important; }
+/*
+ * Android: o pop-up que abre em escala (0,97 → 1) e os desfoques de fundo (véu, botão flutuante)
+ * deixam "restos" de desenho (faixas escuras nas laterais dos cards) ao rolar listas por baixo
+ * deles. No app Android o pop-up só faz o fade e nada usa desfoque; os véus ficam um pouco mais
+ * escuros para compensar.
+ */
+:root.app-android .op-modal { transform: none !important; }
+:root.app-android * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root.app-android .op-veu { background: rgba(10, 10, 11, 0.86); }
+:root.app-android .op-confirma-veu { background: rgba(10, 10, 11, 0.82); }
 :root.app-ios.notch-esq { --area-dir: 0px; }
 :root.app-ios.notch-dir { --area-esq: 0px; }
 

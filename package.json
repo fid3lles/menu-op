@@ -11,7 +11,9 @@
     "cap:sync": "npm run build && cap sync",
     "cap:ios": "npm run build && cap sync ios && cap open ios",
     "cap:android": "npm run build && cap sync android && cap open android",
-    "cap:ios:sim": "npm run build && cap sync ios && cap run ios"
+    "cap:ios:sim": "npm run build && cap sync ios && cap run ios",
+    "cap:apk": "npm run build && cap sync android && cd android && JAVA_HOME=\"${JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}\" ANDROID_HOME=\"${ANDROID_HOME:-$HOME/Library/Android/sdk}\" ./gradlew assembleDebug",
+    "cap:android:emu": "npm run build && cap sync android && ANDROID_HOME=\"${ANDROID_HOME:-$HOME/Library/Android/sdk}\" cap run android"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.1",
