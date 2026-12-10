@@ -24,6 +24,7 @@ import { Recursos } from './Recursos'
 import { Retrato } from './Retrato'
 import { SecaoFolha } from './SecaoFolha'
 import { TelaInventario } from '@/features/inventario/TelaInventario'
+import { TelaHabilidades } from '@/features/habilidades/TelaHabilidades'
 import { TelaRituais } from '@/features/rituais/TelaRituais'
 
 interface Props {
@@ -42,7 +43,7 @@ export function SheetScreen({ character }: Props) {
   const [menu, setMenu] = useState(false)
   const [secao, setSecao] = useState<SecaoMenu | null>(null)
   /** Miolo mostrado entre o cabeçalho e o rodapé (que não mudam). */
-  const [tela, setTela] = useState<'ficha' | 'inventario' | 'rituais'>('ficha')
+  const [tela, setTela] = useState<'ficha' | 'inventario' | 'rituais' | 'habilidades'>('ficha')
 
   const recursos = {
     pv: recursoDe(character, 'pv'),
@@ -53,7 +54,7 @@ export function SheetScreen({ character }: Props) {
   const nex = character.nex ?? NEX_PADRAO
 
   function escolherSecao(s: SecaoMenu) {
-    if (s === 'ficha' || s === 'inventario' || s === 'rituais') setTela(s)
+    if (s === 'ficha' || s === 'inventario' || s === 'rituais' || s === 'habilidades') setTela(s)
     else setSecao(s)
   }
 
@@ -130,6 +131,8 @@ export function SheetScreen({ character }: Props) {
         <TelaInventario character={character} />
       ) : tela === 'rituais' ? (
         <TelaRituais character={character} />
+      ) : tela === 'habilidades' ? (
+        <TelaHabilidades character={character} />
       ) : (
         <main className="op-corpo">
           <div className="col-atr">

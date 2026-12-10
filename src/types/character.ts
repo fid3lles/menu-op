@@ -1,4 +1,5 @@
 import type { Grau, PericiaId } from '@/data/pericias'
+import type { HabilidadeFicha } from './habilidades'
 import type { ItemInventario } from './itens'
 import type { RitualFicha } from './rituais'
 
@@ -55,6 +56,12 @@ export interface Character {
   itensPersonalizados?: ItemInventario[]
   /** Rituais conhecidos, na ordem do jogador (TELA-RITUAIS). */
   rituais?: RitualFicha[]
+  /** Trilha da classe (nome do livro), escolhida no NEX 10% (TELA-HABILIDADES, HB-01). */
+  trilha?: string
+  /** Habilidades escolhidas: poderes de classe, paranormais e personalizadas (as automáticas não ficam aqui). */
+  habilidades?: HabilidadeFicha[]
+  /** Edições do jogador nas habilidades automáticas (homebrew), pelo id da automática. */
+  habilidadesEditadas?: Record<string, Partial<HabilidadeFicha>>
   /** Campos livres para homebrew e dados ainda não modelados. */
   notas?: string
   criadoEm: string

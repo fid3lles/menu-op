@@ -1,0 +1,159 @@
+/* Menu OP — Tela de Habilidades (TELA-HABILIDADES.md). Base do design system + encaixe no app. */
+
+/* abas no topo do miolo */
+.op-abas{display:flex;align-items:flex-end;gap:var(--space-1);border-bottom:1px solid var(--linha-forte)}
+.op-aba{position:relative;min-height:34px;padding:0 var(--space-4);background:none;border:0;cursor:pointer;color:var(--texto-2);
+  font:800 13px/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase}
+.op-aba:hover{color:var(--texto)}
+.op-aba[aria-selected="true"]{color:var(--tinta);background:var(--papel);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M3 4 L18 2 L40 3.5 L71 1.5 L102 3 L140 1 L177 2.5 L210 1.2 L248 3 L290 1.5 L322 2.8 L356 1 L384 2.5 L396 1.5 L398.5 6 L397 11 L399.5 16 L397.5 22 L399 27 L395 30.5 L372 29.4 L338 31 L301 29.5 L266 30.8 L228 29.2 L190 31 L151 29.6 L118 30.9 L82 29.3 L49 31 L21 29.8 L4 30.6 L1.5 25 L3 19 L0.8 13 L2.6 8 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M3 4 L18 2 L40 3.5 L71 1.5 L102 3 L140 1 L177 2.5 L210 1.2 L248 3 L290 1.5 L322 2.8 L356 1 L384 2.5 L396 1.5 L398.5 6 L397 11 L399.5 16 L397.5 22 L399 27 L395 30.5 L372 29.4 L338 31 L301 29.5 L266 30.8 L228 29.2 L190 31 L151 29.6 L118 30.9 L82 29.3 L49 31 L21 29.8 L4 30.6 L1.5 25 L3 19 L0.8 13 L2.6 8 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.op-aba:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.op-abas .extra{margin-left:auto;padding:0 var(--space-1) 8px;font:500 12px/1 var(--font-sans);color:var(--texto-2);white-space:nowrap}
+.op-abas .extra b{font:800 15px/1 var(--font-display);color:var(--texto)}
+
+/* lista de habilidades */
+.op-hab{display:grid;grid-template-columns:minmax(0,1fr) auto 52px;align-items:center;column-gap:var(--space-2);min-height:40px;border-bottom:1px solid var(--linha);cursor:pointer;user-select:none;-webkit-user-select:none;position:relative}
+.op-hab .nome{font:600 14px/18px var(--font-sans);letter-spacing:.02em;text-transform:uppercase;color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-hab .nome small{display:block;font:500 10px/12px var(--font-sans);letter-spacing:.04em;text-transform:none;color:var(--texto-3)}
+.op-fonte{display:inline-flex;align-items:center;height:18px;padding:0 6px;border:1px solid var(--linha-forte);color:var(--texto-2);font:800 9px/1 var(--font-sans);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.op-fonte.paranormal{border-color:var(--el-txt);color:var(--el-txt)}
+.op-hab .pe{text-align:right;font:700 15px/1 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--pe)}
+.op-hab .pe small{font-size:11px;font-weight:500;margin-left:2px}
+.op-hab:hover{background:rgba(38,38,42,.5)}
+.op-hab.sel{background:var(--fundo-300);box-shadow:inset 0 0 0 1.5px var(--papel);border-bottom-color:transparent}
+.op-hab:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.op-hab-grupo{list-style:none;display:flex;align-items:baseline;gap:8px;padding:var(--space-3) 0 4px;border-bottom:1px solid var(--linha-forte);font:800 11px/1 var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:var(--papel)}
+.op-hab-grupo:first-child{padding-top:var(--space-2)}
+.op-hab-grupo small{font:500 11px/1 var(--font-sans);letter-spacing:0;text-transform:none;color:var(--texto-3)}
+.op-auto{display:inline-flex;align-items:center;gap:6px;padding:6px 8px;border:1px dashed var(--linha-forte);font:500 12px/16px var(--font-sans);color:var(--texto-2)}
+.op-auto svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.op-escala{width:100%;border-collapse:collapse;font:500 13px/1 var(--font-sans);font-variant-numeric:tabular-nums}
+.op-escala th{font:700 9px/11px var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--texto-3);text-align:left;padding:4px 8px;border-bottom:1px solid var(--linha-forte)}
+.op-escala td{padding:6px 8px;border-bottom:1px solid var(--linha);color:var(--texto-2)}
+.op-escala tr.atual td{color:var(--texto);font-weight:700;background:var(--fundo-300)}
+.op-escala tr.atual td:first-child{box-shadow:inset 3px 0 0 var(--papel)}
+
+/* progressão da trilha */
+.op-prog{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:rgba(18,18,20,.9);border:1px solid var(--linha)}
+.op-prog-cab{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-4)}
+.op-prog-cab h3{margin:0;font:800 17px/1.1 var(--font-display);letter-spacing:.04em;color:var(--texto)}
+.op-prog-cab h3 small{font:500 13px/1 var(--font-sans);letter-spacing:0;color:var(--texto-2);margin-left:6px}
+.op-prog-cab .seta{margin-left:auto}
+.op-seta{width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:var(--radius-full);border:1px solid var(--linha-forte);background:var(--fundo-200);color:var(--papel);cursor:pointer}
+.op-seta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.op-seta:disabled{opacity:.35;cursor:default}
+.op-seta:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.op-faixa-tempo{position:relative;flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:contain;scroll-behavior:smooth}
+.op-faixa-tempo::-webkit-scrollbar{display:none}
+.op-trilho-tempo{position:relative;display:flex;gap:var(--space-4);padding:50px var(--space-4) var(--space-3);width:max-content;height:100%;box-sizing:border-box}
+.op-trilho-tempo .linha{position:absolute;left:calc(var(--space-4) + 20px);right:calc(var(--space-4) + 20px);top:30px;height:4px;background:var(--fundo-300)}
+.op-trilho-tempo .linha i{position:absolute;inset:0 auto 0 0;background:var(--papel);width:var(--p,0%);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.op-etapa{position:relative;width:232px;flex:none;display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:var(--fundo-200);border:1px solid var(--linha-forte);cursor:pointer;text-align:left;color:inherit;font:inherit}
+.op-etapa .marco{position:absolute;left:12px;top:-26px;width:16px;height:16px;border-radius:var(--radius-full);border:3px solid var(--texto-3);background:var(--fundo-000);box-sizing:border-box}
+.op-etapa .nex{position:absolute;left:8px;top:-48px;font:800 15px/20px var(--font-display);color:var(--texto-3)}
+.op-etapa .estado{align-self:flex-start;font:800 9px/1 var(--font-sans);letter-spacing:.1em;text-transform:uppercase;padding:4px 6px;border:1px solid var(--linha-forte);color:var(--texto-3)}
+.op-etapa h4{margin:0;font:700 15px/18px var(--font-display);color:var(--texto)}
+.op-etapa p{margin:0;font:400 13px/18px var(--font-sans);color:var(--texto-2);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.op-etapa.aberta p{-webkit-line-clamp:unset;overflow-y:auto}
+.op-etapa .mais-txt{font:700 11px/1 var(--font-sans);color:var(--texto-3);text-decoration:underline;text-underline-offset:3px}
+.op-etapa.aprendido{border-color:var(--texto-2)}
+.op-etapa.aprendido .marco{border-color:var(--papel);background:var(--papel);box-shadow:0 0 0 4px rgba(236,231,221,.12)}
+.op-etapa.aprendido .nex{color:var(--papel)}
+.op-etapa.aprendido .estado{background:var(--papel);border-color:var(--papel);color:var(--tinta)}
+.op-etapa.proximo{border:1.5px dashed var(--papel);background:var(--fundo-300)}
+.op-etapa.proximo .marco{border-color:var(--papel);animation:op-pulso 1.6s ease-in-out infinite}
+.op-etapa.proximo .nex{color:var(--texto)}
+.op-etapa.proximo .estado{color:var(--papel);border-color:var(--papel)}
+.op-etapa.bloqueado{opacity:.5}
+.op-etapa.bloqueado h4{color:var(--texto-2)}
+.op-etapa:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+
+/* escolha da trilha */
+.op-trilhas-aviso{margin:0 var(--space-4) var(--space-2);font:400 13px/18px var(--font-sans);color:var(--texto-2)}
+.op-trilhas-aviso b{color:var(--texto)}
+.op-trilhas{display:flex;gap:var(--space-3);padding:0 var(--space-4) var(--space-3);width:max-content;height:100%;box-sizing:border-box}
+.op-trilha{width:236px;flex:none;display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:var(--fundo-200);border:1px solid var(--linha-forte)}
+.op-trilha h4{margin:0 0 2px;font:800 15px/18px var(--font-display);letter-spacing:.04em;color:var(--texto)}
+.op-trilha ol{list-style:none;margin:0;padding:0;flex:1}
+.op-trilha li{display:grid;grid-template-columns:36px 1fr;gap:6px;padding:4px 0;border-bottom:1px solid var(--linha);font:500 13px/17px var(--font-sans);color:var(--texto)}
+.op-trilha li b{font:800 12px/17px var(--font-display);color:var(--texto-3)}
+.op-trilha .op-btn2{min-height:34px}
+.op-trilha.consulta .op-btn2{display:none}
+@media (prefers-reduced-motion:reduce){.op-faixa-tempo{scroll-behavior:auto}.op-trilho-tempo .linha i{transition:none}.op-etapa.proximo .marco{animation:none}}
+
+/* ---------- Encaixe no app ---------- */
+/* Miolo com as abas em cima e o painel embaixo (Lista 58% · Detalhes 42%). */
+.op-miolo.hab { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.op-miolo.hab > .painel {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); gap: var(--space-4);
+}
+.op-miolo.hab > .painel > * { min-height: 0; }
+.op-miolo.hab > .painel-prog { flex: 1; min-height: 0; display: flex; }
+.op-miolo.hab > .painel-prog > .op-prog { flex: 1; }
+.op-abas .extra { display: inline-flex; align-items: baseline; gap: 4px; }
+.op-abas .extra .trocar { margin: 0 2px 0 6px; font-size: 11px; }
+
+/* Lista: só ela rola, com a barra de pincel. */
+.op-hab-lista {
+  list-style: none; margin: 0; padding: 0 26px 0 var(--space-3); height: 100%;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+}
+.op-hab-lista::-webkit-scrollbar { display: none; }
+/* Linhas com respiro interno e a mesma seleção discreta do Inventário. */
+.op-hab { padding: 0 var(--space-3); }
+.op-hab.sel { box-shadow: inset 0 0 0 1px rgba(236, 231, 221, 0.28); }
+.op-hab .nome small { margin-top: 1px; }
+.op-hab-vazia { list-style: none; padding: 32px 16px; text-align: center; font: 400 14px/20px var(--font-maquina); color: var(--texto-3); }
+.op-habs .op-sem-res { list-style: none; }
+
+/* Catálogo: "+" / ✓ / × na coluna da direita (o mesmo comportamento do catálogo de rituais). */
+.op-hab .mais, .op-hab .conhecido, .op-hab .remover {
+  margin-left: auto; width: 30px; height: 30px; display: grid; place-items: center; padding: 0;
+  border-radius: var(--radius-full); border: 1px solid var(--linha-forte);
+}
+.op-hab .mais { background: var(--fundo-100); color: var(--papel); cursor: pointer; transition: background-color 0.2s, border-color 0.2s; }
+.op-hab .mais svg, .op-hab .remover svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.op-hab .mais svg { animation: op-mais-volta 0.2s ease-out; }
+@media (hover: hover) { .op-hab .mais:hover { background: var(--acento); border-color: var(--acento); } }
+.op-hab .conhecido.novo { background: var(--papel); border-color: var(--papel); color: var(--tinta); animation: op-mais-pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1.4); }
+.op-hab .conhecido svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.op-hab .conhecido.novo path { stroke-dasharray: 22; stroke-dashoffset: 22; animation: op-check 0.3s 0.06s ease-out forwards; }
+.op-hab .remover { border-color: var(--acento); background: var(--acento); color: var(--papel); cursor: pointer; animation: op-vira-remover 0.35s ease-out; }
+.op-hab .remover svg { animation: op-mais-volta 0.25s ease-out; }
+.op-hab .remover:hover { filter: brightness(1.15); }
+.op-hab .mais:focus-visible, .op-hab .remover:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.op-hab.ja > :not(.pe) { opacity: 0.62; }
+
+/* Detalhes: o topo sem imagem (nome + fonte) e o cabeçalho compacto com o selo. */
+.op-detalhes.hab .op-det-topo { display: block; }
+.op-detalhes.hab .op-det-meta { margin-top: 6px; }
+.op-detalhes.hab .op-det-meta .el { color: var(--el-txt); }
+.op-detalhes.hab .op-det-compacto > .op-fonte { flex: none; min-width: 0; overflow: visible; font: 800 9px/1 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--texto-2); }
+.op-detalhes.hab .op-det-compacto > .op-fonte.paranormal { color: var(--el-txt); }
+.op-detalhes.com-flutuante .op-det-topo { opacity: calc(1 - var(--p, 0) * 1.6); }
+
+/* Progressão: setas redondas nas bordas da faixa. */
+.op-prog .op-seta { position: absolute; top: 50%; translate: 0 -50%; z-index: 2; box-shadow: 0 0 0 4px rgba(18, 18, 20, 0.9); }
+.op-prog .op-seta.esq { left: 6px; }
+.op-prog .op-seta.dir { right: 6px; }
+.op-prog .op-seta.dir svg { transform: scaleX(-1); }
+.op-prog .op-trilhas-aviso { margin-top: 10px; }
+.op-prog-classe { padding: var(--space-3) 0; }
+.op-prog-classe > div { display: flex; gap: var(--space-2); padding: 0 var(--space-4); }
+
+/* Folha: a fonte de uma automática não muda. */
+.op-folha-hab .op-seg button:disabled { opacity: 0.35; cursor: default; }
+.op-folha-hab .op-campo2 > .op-auto { text-transform: none; letter-spacing: 0; font: 500 12px/16px var(--font-sans); color: var(--texto-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .op-hab .conhecido.novo, .op-hab .conhecido.novo path, .op-hab .remover, .op-hab .remover svg, .op-hab .mais svg { animation: none; }
+  .op-hab .conhecido.novo path { stroke-dashoffset: 0; }
+}
+
+/* Setas que não rolam mais somem (não cobrem o texto do primeiro/último cartão). */
+.op-prog .op-seta { transition: opacity 0.2s; }
+.op-prog .op-seta:disabled { opacity: 0; pointer-events: none; }
+/* Cartões de trilha cabem na altura do miolo, com o botão numa linha. */
+.op-trilha li { padding: 3px 0; }
+.op-trilha .op-btn2 { min-height: 32px; white-space: nowrap; font-size: 12px; padding: 0 10px; }

@@ -278,5 +278,30 @@
       },
       "pagina": 125
     }
+  ],
+  "trilha": "Graduado",
+  "habilidades": [
+    {
+      "id": "hab-camuflar-ocultismo",
+      "catalogoId": "classe:ocultista:camuflar-ocultismo",
+      "nome": "Camuflar Ocultismo",
+      "fonte": "classe",
+      "subtitulo": "Ocultista",
+      "nexGanho": 15,
+      "efeito": "Ação livre para tornar invisíveis a outros os símbolos e sigilos em objetos ou na pele. Ao lançar ritual, +2 PE para lançá-lo sem componentes e sem gesticular (pode com mãos presas); outros só percebem com Ocultismo DT 25.",
+      "pagina": 33
+    },
+    {
+      "id": "hab-visao-do-oculto",
+      "catalogoId": "paranormal:visao-do-oculto",
+      "nome": "Visão do Oculto",
+      "fonte": "paranormal",
+      "subtitulo": "Transcender",
+      "elemento": "conhecimento",
+      "nexGanho": 30,
+      "efeito": "+5 em Percepção e enxerga no escuro.",
+      "pagina": 115,
+      "afinidade": "Ignora camuflagem."
+    }
   ]
 }

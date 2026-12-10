@@ -9,6 +9,7 @@ import {
   type RecursoKey,
 } from '@/types/character'
 import type { DadosArma, ItemInventario } from '@/types/itens'
+import type { EscalaHabilidade, FonteHabilidade, HabilidadeFicha } from '@/types/habilidades'
 import type { Circulo, ElementoRitual, FormaRitual, RitualFicha } from '@/types/rituais'
 
 const ATTRIBUTE_KEYS: AttributeKey[] = ['agi', 'for', 'int', 'pre', 'vig']
@@ -135,6 +136,62 @@ function lerRituais(data: unknown): RitualFicha[] | undefined {
   return out
 }
 
+const FONTES_HABILIDADE: FonteHabilidade[] = ['origem', 'classe', 'trilha', 'paranormal', 'outra']
+
+function lerEscala(data: unknown): EscalaHabilidade[] | undefined {
+  if (!Array.isArray(data)) return undefined
+  const out = data
+    .filter((e) => isRecord(e) && isNumber(e.nex) && typeof e.texto === 'string')
+    .map((e) => ({ nex: e.nex as number, texto: e.texto as string, ...(isNumber(e.pe) ? { pe: e.pe } : {}) }))
+  return out.length ? out : undefined
+}
+
+/** Campos de uma habilidade; `parcial` aceita a falta de nome/fonte (edições das automáticas). */
+function lerCamposHabilidade(d: Record<string, unknown>): Partial<HabilidadeFicha> {
+  const num = (v: unknown) => (isNumber(v) ? Math.max(0, Math.trunc(v)) : undefined)
+  const out: Partial<HabilidadeFicha> = {
+    nome: texto(d.nome),
+    fonte: FONTES_HABILIDADE.includes(d.fonte as FonteHabilidade) ? (d.fonte as FonteHabilidade) : undefined,
+    subtitulo: texto(d.subtitulo),
+    elemento: ELEMENTOS_RITUAL.includes(d.elemento as ElementoRitual) ? (d.elemento as ElementoRitual) : undefined,
+    nexGanho: num(d.nexGanho),
+    custoPe: num(d.custoPe),
+    preRequisitos: texto(d.preRequisitos),
+    efeito: typeof d.efeito === 'string' ? d.efeito : undefined,
+    afinidade: texto(d.afinidade),
+    escala: lerEscala(d.escala),
+    pagina: num(d.pagina) || undefined,
+  }
+  for (const k of Object.keys(out) as (keyof HabilidadeFicha)[]) if (out[k] === undefined) delete out[k]
+  return out
+}
+
+/** Habilidades escolhidas: precisam de nome; fonte inválida vira "outra". */
+function lerHabilidades(data: unknown): HabilidadeFicha[] | undefined {
+  if (!Array.isArray(data)) return undefined
+  const out: HabilidadeFicha[] = []
+  for (const d of data) {
+    if (!isRecord(d) || !texto(d.nome)) continue
+    const campos = lerCamposHabilidade(d)
+    out.push({
+      ...campos,
+      id: texto(d.id) ?? crypto.randomUUID(),
+      catalogoId: texto(d.catalogoId),
+      nome: campos.nome!,
+      fonte: campos.fonte ?? 'outra',
+      efeito: campos.efeito ?? '',
+    })
+  }
+  return out
+}
+
+function lerHabilidadesEditadas(data: unknown): Character['habilidadesEditadas'] {
+  if (!isRecord(data)) return undefined
+  const out: NonNullable<Character['habilidadesEditadas']> = {}
+  for (const [id, d] of Object.entries(data)) if (isRecord(d)) out[id] = lerCamposHabilidade(d)
+  return out
+}
+
 function lerPericias(data: unknown): Character['pericias'] {
   if (!isRecord(data)) return undefined
   const graus = GRAUS.map((g) => g.valor as number)
@@ -183,6 +240,9 @@ export function parseCharacterJson(text: string): Character {
     inventario: lerInventario(data.inventario),
     itensPersonalizados: lerInventario(data.itensPersonalizados),
     rituais: lerRituais(data.rituais),
+    trilha: texto(data.trilha),
+    habilidades: lerHabilidades(data.habilidades),
+    habilidadesEditadas: lerHabilidadesEditadas(data.habilidadesEditadas),
     criadoEm: typeof data.criadoEm === 'string' ? data.criadoEm : now,
     atualizadoEm: now,
   }
