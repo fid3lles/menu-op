@@ -1,9 +1,13 @@
 import { useRef, useState } from 'react'
 import { CharacterImportError, parseCharacterJson } from '@/lib/characterIO'
 import { enterFullscreenLandscape } from '@/lib/orientation'
+import { ehNativo } from '@/lib/plataforma'
 import { useCharacterStore } from '@/store/characterStore'
-// Ficha de exemplo (só para testes em desenvolvimento).
+// Ficha de exemplo para testes: no `npm run dev` e no app nativo (simulador/aparelho).
 import fichaTeste from '../../../examples/arthur-cervero.json?raw'
+
+/** Mostra "Teste: carregar Arthur Cervero". Desligar no app nativo antes de distribuir. */
+const FICHA_TESTE = import.meta.env.DEV || ehNativo
 
 interface Props {
   onStartOnboarding: () => void
@@ -56,7 +60,7 @@ export function WelcomeScreen({ onStartOnboarding }: Props) {
           className="hidden"
           onChange={(e) => void handleFile(e.target.files?.[0])}
         />
-        {import.meta.env.DEV && (
+        {FICHA_TESTE && (
           <button
             onClick={() => setCharacter(parseCharacterJson(fichaTeste))}
             className="rounded-lg border border-dashed border-op-border px-4 py-3 text-sm text-neutral-400 active:scale-[0.98]"

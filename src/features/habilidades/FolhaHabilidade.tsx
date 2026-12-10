@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { PopupConfirma } from '@/components/PopupConfirma'
 import { COR_TEXTO_ELEMENTO, ELEMENTOS_ESCOLHA, ELEMENTOS_RITUAL } from '@/data/rituais'
 import type { FonteHabilidade, HabilidadeFicha } from '@/types/habilidades'
@@ -64,13 +64,7 @@ function habilidadeDe(x: Rascunho, base: HabilidadeFicha | null): HabilidadeFich
 export function FolhaHabilidade({ habilidade, editada, nexAtual, onSalvar, onRemover, onRestaurar, onFechar }: Props) {
   const [x, setX] = useState<Rascunho>(() => rascunhoDe(habilidade, nexAtual))
   const [confirmando, setConfirmando] = useState<'remover' | 'restaurar' | null>(null)
-  const nome = useRef<HTMLInputElement>(null)
   const auto = !!habilidade?.auto
-
-  useEffect(() => {
-    const t = setTimeout(() => nome.current?.focus({ preventScroll: true }), 80)
-    return () => clearTimeout(t)
-  }, [])
 
   const set = <K extends keyof Rascunho>(k: K, v: Rascunho[K]) => setX((r) => ({ ...r, [k]: v }))
   const salvar = () => onSalvar(habilidadeDe(x, habilidade))
@@ -103,7 +97,7 @@ export function FolhaHabilidade({ habilidade, editada, nexAtual, onSalvar, onRem
         )}
         <label className="op-campo2 inteiro">
           <span>Nome</span>
-          <input ref={nome} value={x.nome} onChange={(e) => set('nome', e.target.value)} required />
+          <input value={x.nome} onChange={(e) => set('nome', e.target.value)} required />
         </label>
         <div className="op-campo2 inteiro">
           <span>Fonte</span>

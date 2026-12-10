@@ -4,11 +4,15 @@ import { TelaRolagem } from '@/features/dice/TelaRolagem'
 import { OnboardingScreen } from '@/features/onboarding/OnboardingScreen'
 import { WelcomeScreen } from '@/features/onboarding/WelcomeScreen'
 import { SheetScreen } from '@/features/sheet/SheetScreen'
-import { useCharacterStore } from '@/store/characterStore'
+import { useCharacterStore, useFichaCarregada } from '@/store/characterStore'
 
 export default function App() {
   const character = useCharacterStore((s) => s.character)
   const [onboarding, setOnboarding] = useState(false)
+  const carregada = useFichaCarregada()
+
+  // App nativo: a ficha ainda está vindo do armazenamento (leitura assíncrona, poucos ms).
+  if (!carregada) return <div className="h-full" />
 
   return (
     <div className="h-full">

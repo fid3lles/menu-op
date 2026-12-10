@@ -2,8 +2,8 @@
 .op-dados-fundo {
   position: fixed; inset: 0; z-index: 45;
   display: grid; grid-template-columns: minmax(0, 1fr) 276px; gap: var(--space-3);
-  padding: max(var(--space-3), env(safe-area-inset-top, 0px)) max(var(--space-3), env(safe-area-inset-right, 0px))
-    max(var(--space-3), env(safe-area-inset-bottom, 0px)) max(var(--space-3), env(safe-area-inset-left, 0px));
+  padding: max(var(--space-3), var(--area-topo)) max(var(--space-3), var(--folga-canto), var(--area-dir))
+    max(var(--space-3), var(--area-baixo)) max(var(--space-3), var(--folga-canto), var(--area-esq));
   background: rgba(10, 10, 11, 0.78);
   animation: op-aparecer 0.15s ease-out;
 }

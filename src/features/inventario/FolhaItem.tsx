@@ -121,14 +121,7 @@ export function FolhaItem({ item, aberta, pedirRemocao, onSalvar, onRemover, onF
   const [r, setR] = useState<Rascunho>(() => rascunhoDe(item))
   const [confirmando, setConfirmando] = useState(!!pedirRemocao)
   const [foto, setFoto] = useState<{ arquivo: File; url: string } | null | 'remover'>(null)
-  const nome = useRef<HTMLInputElement>(null)
   const arquivo = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (!aberta || pedirRemocao) return
-    const t = setTimeout(() => nome.current?.focus({ preventScroll: true }), 80)
-    return () => clearTimeout(t)
-  }, [aberta, pedirRemocao])
 
   useEffect(() => () => {
     if (foto && foto !== 'remover') URL.revokeObjectURL(foto.url)
@@ -188,7 +181,7 @@ export function FolhaItem({ item, aberta, pedirRemocao, onSalvar, onRemover, onF
 
         <label className="op-campo2 inteiro">
           <span>Nome</span>
-          <input ref={nome} value={r.nome} onChange={(e) => set('nome', e.target.value)} required />
+          <input value={r.nome} onChange={(e) => set('nome', e.target.value)} required />
         </label>
         <label className="op-campo2 inteiro">
           <span>Tipo de item</span>

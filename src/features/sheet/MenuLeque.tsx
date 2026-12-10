@@ -16,11 +16,9 @@ export function MenuLeque({ onEscolher, atual }: Props) {
   const opcoes = SECOES_MENU.map((s) => (s.id === atual ? { ...s, id: 'ficha' as const, nome: 'Ficha' } : s))
   const [aberto, setAberto] = useState(false)
   const botao = useRef<HTMLButtonElement>(null)
-  const primeira = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!aberto) return
-    primeira.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setAberto(false)
@@ -38,7 +36,6 @@ export function MenuLeque({ onEscolher, atual }: Props) {
         {opcoes.map((s, i) => (
           <button
             key={s.id}
-            ref={i === 0 ? primeira : undefined}
             className="opcao"
             style={{ '--a': `${s.angulo}deg`, '--i': i } as CSSProperties}
             tabIndex={aberto ? 0 : -1}

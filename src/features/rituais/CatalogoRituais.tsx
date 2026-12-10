@@ -44,7 +44,6 @@ export function CatalogoRituais({ aberto, conhecidos, dt, onFechar, onAdicionar,
   const [recente, setRecente] = useState<string | null>(null)
   const timerRecente = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timerRecente.current), [])
-  const busca = useRef<HTMLInputElement>(null)
   const barra = useBarraDePincel()
 
   /** Elementos já aprendidos de cada ritual do catálogo (Amaldiçoar Arma pode ter vários). */
@@ -134,7 +133,6 @@ export function CatalogoRituais({ aberto, conhecidos, dt, onFechar, onAdicionar,
             <path d="M16 16l4.5 4.5" />
           </svg>
           <input
-            ref={busca}
             value={f.busca}
             onChange={(e) => setF({ ...f, busca: e.target.value })}
             placeholder="Pesquisar ritual..."
@@ -150,7 +148,6 @@ export function CatalogoRituais({ aberto, conhecidos, dt, onFechar, onAdicionar,
               onPointerDown={(e) => e.preventDefault()}
               onClick={() => {
                 setF({ ...f, busca: '' })
-                busca.current?.focus({ preventScroll: true })
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">

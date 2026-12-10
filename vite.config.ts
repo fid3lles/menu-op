@@ -1,11 +1,26 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+
+/**
+ * As fontes do @fontsource trazem `.woff2` e uma cópia `.woff` de reserva para navegadores antigos.
+ * As WebViews do iOS 16+ e do Android atual usam só o `.woff2`: tirar o `.woff` poupa ~550 KB no app.
+ */
+function soWoff2(): Plugin {
+  return {
+    name: 'menu-op:so-woff2',
+    enforce: 'pre',
+    transform(codigo, id) {
+      if (!id.includes('@fontsource') || !id.endsWith('.css')) return null
+      return codigo.replace(/,\s*url\([^)]+\.woff\) format\('woff'\)/g, '')
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [soWoff2(), react(), tailwindcss()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

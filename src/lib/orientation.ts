@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ehNativo } from './plataforma'
 
 const portraitQuery = '(orientation: portrait)'
 
@@ -18,9 +19,11 @@ export function useIsPortrait() {
 
 /**
  * No navegador, a trava de orientação só funciona em tela cheia (e não existe no Safari/iOS).
- * Precisa ser chamada a partir de um toque do usuário. No Capacitor a trava será nativa.
+ * Precisa ser chamada a partir de um toque do usuário. No app nativo a trava e a tela cheia
+ * já vêm do sistema (MB-04, MB-05), então não faz nada.
  */
 export async function enterFullscreenLandscape() {
+  if (ehNativo) return
   try {
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
       await document.documentElement.requestFullscreen({ navigationUI: 'hide' })

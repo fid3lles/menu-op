@@ -1,5 +1,7 @@
+import { useSyncExternalStore } from 'react'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { armazenamentoFicha } from '@/lib/armazenamento'
 import type { Character } from '@/types/character'
 
 interface CharacterState {
@@ -26,9 +28,19 @@ export const useCharacterStore = create<CharacterState>()(
     {
       name: 'menu-op:character',
       version: 1,
-      // localStorage no navegador. Ao migrar para Capacitor, trocar por um storage
-      // baseado em @capacitor/preferences ou filesystem (mais resistente a limpeza do SO).
-      storage: createJSONStorage(() => localStorage),
+      // localStorage no navegador; @capacitor/preferences no app nativo, com migração (MB-09).
+      storage: createJSONStorage(armazenamentoFicha),
     },
   ),
 )
+
+/**
+ * true quando a ficha já foi lida do armazenamento. No navegador é imediato; no app nativo a
+ * leitura é assíncrona, e a tela espera por ela para não piscar a tela de boas-vindas.
+ */
+export function useFichaCarregada() {
+  return useSyncExternalStore(
+    (avisar) => useCharacterStore.persist.onFinishHydration(avisar),
+    () => useCharacterStore.persist.hasHydrated(),
+  )
+}

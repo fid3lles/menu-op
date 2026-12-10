@@ -29,7 +29,7 @@ export function PopupConfirma({ titulo, children, confirmar = 'Remover', onConfi
         <h2 id="op-confirma-titulo">{titulo}</h2>
         <p>{children}</p>
         <div className="botoes">
-          <button className="op-btn2" onClick={onCancelar} autoFocus>
+          <button className="op-btn2" onClick={onCancelar}>
             Cancelar
           </button>
           <button className="op-btn2 perigo cheio" onClick={onConfirmar}>

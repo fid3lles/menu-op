@@ -35,7 +35,10 @@
 .op-inventario .lista > .op-cat-grupo { list-style: none; }
 
 /* Folha lateral: entra pela direita e respeita a área segura. */
-.op-folha-lateral { width: min(440px, 100%); padding-right: env(safe-area-inset-right, 0px); }
+/* O fundo vai até a borda; o conteúdo (X no topo, botões embaixo) fica longe do recorte da câmera
+   e, no iPhone, da curva dos cantos da tela. */
+.op-folha-lateral { width: min(440px, 100%); padding-right: max(var(--area-dir), var(--folga-folha)); }
+:root.app-ios .op-folha-lateral { width: min(440px + var(--folga-folha), 100%); }
 .op-folha-lateral.on { animation: op-entrar-lateral 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes op-entrar-lateral { from { transform: translateX(105%); } }
 .op-folha-lateral .nota { margin: 6px 0 0; font: 400 11px/14px var(--font-sans); color: var(--texto-3); }
@@ -53,8 +56,8 @@
 
 /* Modal do catálogo respeita o entalhe da câmera. */
 .op-modal {
-  inset: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
-    max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  inset: max(16px, var(--area-topo)) max(16px, var(--folga-canto), var(--area-dir))
+    max(16px, var(--area-baixo)) max(16px, var(--folga-canto), var(--area-esq));
 }
 /* Contorno do catálogo no mesmo tom discreto da bandeja de edição. */
 .op-modal {

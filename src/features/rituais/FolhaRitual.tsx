@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { PopupConfirma } from '@/components/PopupConfirma'
 import { Segmentado } from '@/components/Segmentado'
 import { CIRCULOS, COR_TEXTO_ELEMENTO, ELEMENTOS_RITUAL, LISTA_ELEMENTOS } from '@/data/rituais'
@@ -88,12 +88,6 @@ function ritualDe(x: Rascunho, base: RitualFicha | null): RitualFicha {
 export function FolhaRitual({ ritual, onSalvar, onRemover, onFechar }: Props) {
   const [x, setX] = useState<Rascunho>(() => rascunhoDe(ritual))
   const [confirmando, setConfirmando] = useState(false)
-  const nome = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    const t = setTimeout(() => nome.current?.focus({ preventScroll: true }), 80)
-    return () => clearTimeout(t)
-  }, [])
 
   const set = <K extends keyof Rascunho>(k: K, v: Rascunho[K]) => setX((r) => ({ ...r, [k]: v }))
   const setForma = (k: 'discente' | 'verdadeiro', campo: keyof RascunhoForma, v: string) =>
@@ -149,7 +143,7 @@ export function FolhaRitual({ ritual, onSalvar, onRemover, onFechar }: Props) {
 
         <label className="op-campo2 inteiro">
           <span>Nome</span>
-          <input ref={nome} value={x.nome} onChange={(e) => set('nome', e.target.value)} required />
+          <input value={x.nome} onChange={(e) => set('nome', e.target.value)} required />
         </label>
         <div className="op-campo2 inteiro">
           <span>Elemento</span>

@@ -120,7 +120,6 @@ export function CatalogoItens({ aberto, onFechar, onAdicionar, onCriar, personal
   const [previa, setPrevia] = useState<string | null>(null)
   const [avancadoAberto, setAvancadoAberto] = useState(false)
   const avancado = useRef<HTMLDivElement>(null)
-  const busca = useRef<HTMLInputElement>(null)
   const barra = useBarraDePincel()
 
   // Painel de filtro avançado fecha ao tocar fora dele.
@@ -197,7 +196,6 @@ export function CatalogoItens({ aberto, onFechar, onAdicionar, onCriar, personal
             <path d="M16 16l4.5 4.5" />
           </svg>
           <input
-            ref={busca}
             value={f.busca}
             onChange={(e) => setF({ ...f, busca: e.target.value })}
             placeholder="Pesquisar item..."
@@ -214,7 +212,6 @@ export function CatalogoItens({ aberto, onFechar, onAdicionar, onCriar, personal
               onPointerDown={(e) => e.preventDefault()}
               onClick={() => {
                 setF({ ...f, busca: '' })
-                busca.current?.focus({ preventScroll: true })
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">

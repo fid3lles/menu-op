@@ -1,6 +1,12 @@
 import { useIsPortrait } from '@/lib/orientation'
+import { ehNativo } from '@/lib/plataforma'
 
+/** Aviso "Gire o aparelho": só no navegador. No app nativo a orientação já é travada em paisagem (MB-05, MB-12). */
 export function RotateDeviceOverlay() {
+  return ehNativo ? null : <AvisoGirar />
+}
+
+function AvisoGirar() {
   const isPortrait = useIsPortrait()
   if (!isPortrait) return null
 
