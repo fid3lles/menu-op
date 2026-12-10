@@ -138,5 +138,145 @@
       "descricao": "Necessários para conjurar rituais de Conhecimento.",
       "melhorias": []
     }
+  ],
+  "rituais": [
+    {
+      "id": "ritual-cervero-1",
+      "catalogoId": "amaldicoar-tecnologia",
+      "nome": "Amaldiçoar Tecnologia",
+      "elemento": "energia",
+      "circulo": 1,
+      "execucao": "Padrão",
+      "alcance": "Toque",
+      "alvoArea": "1 acessório ou arma de fogo",
+      "duracao": "Cena",
+      "efeito": "O item recebe uma modificação à sua escolha.",
+      "discente": {
+        "peExtra": 2,
+        "requisito": "2º círculo",
+        "efeito": "Duas modificações."
+      },
+      "verdadeiro": {
+        "peExtra": 5,
+        "requisito": "3º círculo e afinidade",
+        "efeito": "Três modificações."
+      },
+      "pagina": 124
+    },
+    {
+      "id": "ritual-cervero-2",
+      "catalogoId": "compreensao-paranormal",
+      "nome": "Compreensão Paranormal",
+      "elemento": "conhecimento",
+      "circulo": 1,
+      "execucao": "Padrão",
+      "alcance": "Toque",
+      "alvoArea": "1 ser ou objeto",
+      "duracao": "Cena",
+      "resistencia": "Vontade anula (veja texto)",
+      "efeito": "Entende qualquer idioma humano de um objeto com informação tocado (não sigilos paranormais); com uma pessoa tocada, comunica-se como se tivessem idioma comum; com ser não inteligente, percebe sentimentos básicos. Alvo involuntário faz Vontade.",
+      "discente": {
+        "peExtra": 2,
+        "requisito": "2º círculo",
+        "efeito": "Alcance curto, alvos escolhidos; entende todos."
+      },
+      "verdadeiro": {
+        "peExtra": 5,
+        "requisito": "3º círculo",
+        "efeito": "Alcance pessoal, alvo você: fala, entende e escreve qualquer idioma humano."
+      },
+      "pagina": 126
+    },
+    {
+      "id": "ritual-cervero-3",
+      "catalogoId": "amaldicoar-arma",
+      "nome": "Amaldiçoar Arma",
+      "elemento": "conhecimento",
+      "elementoEscolhido": true,
+      "circulo": 1,
+      "execucao": "Padrão",
+      "alcance": "Toque",
+      "alvoArea": "1 arma corpo a corpo ou pacote de munição",
+      "duracao": "Cena",
+      "efeito": "Ao aprender, escolha o elemento; o ritual passa a ser dele. A arma/munição causa +1d6 de dano do tipo do elemento.",
+      "discente": {
+        "peExtra": 2,
+        "requisito": "2º círculo",
+        "efeito": "Bônus de dano +2d6."
+      },
+      "verdadeiro": {
+        "peExtra": 5,
+        "requisito": "3º círculo e afinidade",
+        "efeito": "Bônus de dano +4d6."
+      },
+      "pagina": 124
+    },
+    {
+      "id": "ritual-cervero-4",
+      "catalogoId": "cineraria",
+      "nome": "Cinerária",
+      "elemento": "medo",
+      "circulo": 1,
+      "execucao": "Padrão",
+      "alcance": "Curto",
+      "alvoArea": "Nuvem de 6 m de raio",
+      "duracao": "Cena",
+      "efeito": "Névoa paranormal: rituais conjurados dentro dela têm DT +5.",
+      "discente": {
+        "peExtra": 2,
+        "efeito": "Além disso, rituais conjurados na névoa custam –2 PE."
+      },
+      "verdadeiro": {
+        "peExtra": 5,
+        "efeito": "Além disso, rituais conjurados na névoa causam dano maximizado."
+      },
+      "pagina": 126
+    },
+    {
+      "id": "ritual-cervero-5",
+      "catalogoId": "decadencia",
+      "nome": "Decadência",
+      "elemento": "morte",
+      "circulo": 1,
+      "execucao": "Padrão",
+      "alcance": "Toque",
+      "alvoArea": "1 ser",
+      "duracao": "Instantânea",
+      "resistencia": "Fortitude reduz à metade",
+      "efeito": "2d8+2 de dano de Morte.",
+      "discente": {
+        "peExtra": 2,
+        "efeito": "Sem resistência, dano 3d8+3; transfere as espirais para uma arma e faz um ataque corpo a corpo: se acertar, soma dano da arma e do ritual."
+      },
+      "verdadeiro": {
+        "peExtra": 5,
+        "requisito": "3º círculo",
+        "efeito": "Alcance pessoal, área: explosão de 6 m de raio, dano 8d8+8 em todos os seres na área."
+      },
+      "pagina": 129
+    },
+    {
+      "id": "ritual-cervero-6",
+      "catalogoId": "aprimorar-mente",
+      "nome": "Aprimorar Mente",
+      "elemento": "conhecimento",
+      "circulo": 2,
+      "execucao": "Padrão",
+      "alcance": "Toque",
+      "alvoArea": "1 ser",
+      "duracao": "Cena",
+      "efeito": "+1 em Intelecto ou Presença, à escolha do alvo (não concede PE, perícias treinadas nem graus de treinamento).",
+      "discente": {
+        "peExtra": 3,
+        "requisito": "3º círculo",
+        "efeito": "Bônus +2."
+      },
+      "verdadeiro": {
+        "peExtra": 7,
+        "requisito": "4º círculo e afinidade",
+        "efeito": "Bônus +3."
+      },
+      "pagina": 125
+    }
   ]
 }

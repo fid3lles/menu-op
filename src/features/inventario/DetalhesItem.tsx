@@ -1,4 +1,6 @@
-import { useRef, type ReactNode, type UIEvent } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import pistola from '@/assets/vazio-pistola.png'
+import { DetalhesVazio, PainelDetalhes } from '@/components/PainelDetalhes'
 import {
   ALCANCES,
   ELEMENTOS,
@@ -11,7 +13,6 @@ import {
   valoresDe,
 } from '@/data/itens'
 import type { ItemInventario } from '@/types/itens'
-import { ICONE_MALETA } from './icones'
 import { ImagemItem } from './ImagemItem'
 
 interface Props {
@@ -35,50 +36,29 @@ function Celula({ rotulo, valor, destaque, inteira }: { rotulo: string; valor?: 
 
 /** Detalhes do item: imagem, nome, selos, descrição, ficha técnica, habilidades e melhorias. */
 export function DetalhesItem({ item, vazio, acoes, acoesFlutuantes }: Props) {
-  const secaoRef = useRef<HTMLElement>(null)
-  const topoRef = useRef<HTMLDivElement>(null)
-
-  /* Com ações flutuantes, o nome e a imagem viram um cabeçalho compacto à medida que o
-     topo sai de vista: --p vai de 0 (topo inteiro) a 1 (cabeçalho compacto). */
-  function aoRolar(e: UIEvent<HTMLDivElement>) {
-    const secao = secaoRef.current
-    const topo = topoRef.current
-    if (!secao || !topo) return
-    const p = Math.min(1, Math.max(0, e.currentTarget.scrollTop / Math.max(1, topo.offsetHeight)))
-    secao.style.setProperty('--p', p.toFixed(3))
-    secao.classList.toggle('compacto', p > 0.6)
-  }
-
-  if (!item) {
+  if (!item)
     return (
-      <section className="op-detalhes" aria-live="polite">
-        <div className="vazio">
-          <div>
-            <svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONE_MALETA }} />
-            {vazio}
-          </div>
-        </div>
-      </section>
+      <DetalhesVazio
+        texto={vazio}
+        figura={<i className="vazio-foto" style={{ '--img': `url("${pistola}")` } as CSSProperties} aria-hidden="true" />}
+      />
     )
-  }
 
   const v = valoresDe(item)
   const a = item.arma
   return (
-    <section
-      key={item.id}
-      ref={secaoRef}
-      className={`op-detalhes${acoes && acoesFlutuantes ? ' com-flutuante' : ''}`}
-      aria-live="polite"
-    >
-      {acoesFlutuantes && (
-        <div className="op-det-compacto" aria-hidden="true">
+    <PainelDetalhes
+      chave={item.id}
+      acoes={acoes}
+      acoesFlutuantes={acoesFlutuantes}
+      compacto={
+        <>
           <ImagemItem item={item} />
           <span>{item.nome}</span>
-        </div>
-      )}
-      <div className="rolar" onScroll={acoesFlutuantes ? aoRolar : undefined}>
-        <div className="op-det-topo" ref={topoRef}>
+        </>
+      }
+      topo={
+        <>
           <ImagemItem item={item} />
           <div>
             <h3 className={`op-det-nome${item.nome.length > 20 ? ' longo' : ''}`}>{item.nome}</h3>
@@ -94,8 +74,9 @@ export function DetalhesItem({ item, vazio, acoes, acoesFlutuantes }: Props) {
               )}
             </div>
           </div>
-        </div>
-
+        </>
+      }
+    >
         <div className="op-det-sec">
           <h4>Descrição</h4>
           <p className={`op-det-desc${item.descricao ? '' : ' vazio-txt'}`}>{item.descricao || 'Sem descrição'}</p>
@@ -157,8 +138,6 @@ export function DetalhesItem({ item, vazio, acoes, acoesFlutuantes }: Props) {
             <p className="op-det-desc vazio-txt">Nenhuma</p>
           )}
         </div>
-      </div>
-      {acoes && <div className={`op-det-acoes${acoesFlutuantes ? ' flutuante' : ''}`}>{acoes}</div>}
-    </section>
+    </PainelDetalhes>
   )
 }

@@ -1,0 +1,214 @@
+/* ═══════════ Tela de Rituais (TELA-RITUAIS.md) ═══════════
+   Do componente TelaRituais do design system, com os ajustes de app que o Inventário já tem
+   (botão flutuante nos Detalhes, cabeçalho compacto, catálogo com filtros numa linha). */
+
+/* Cor do elemento: --el (preenchimento/brilho) e --el-txt (texto). */
+.op-el-sangue { --el: var(--sangue); --el-txt: var(--sangue-texto); }
+.op-el-morte { --el: var(--morte); --el-txt: var(--morte); }
+.op-el-conhecimento { --el: var(--conhecimento); --el-txt: var(--conhecimento); }
+.op-el-energia { --el: var(--energia); --el-txt: var(--energia-texto); }
+.op-el-medo { --el: var(--medo); --el-txt: var(--medo); }
+
+/* Sigilo: máscara branca do livro pintada com a cor do texto. */
+.op-sigilo {
+  display: block; flex: none; background: var(--texto);
+  -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat;
+}
+.op-sigilo.provisorio { opacity: 0.55; }
+
+.op-etq-el {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 7px;
+  border: 1px solid var(--el-txt); color: var(--el-txt);
+  font: 800 10px/1 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+}
+.op-etq-el.escolha { --el-txt: var(--texto-2); border-style: dashed; }
+.op-circ { font: 800 13px/1 var(--font-display); color: var(--texto-2); white-space: nowrap; }
+
+/* ---------- Grade ---------- */
+.op-rituais .topo .cont {
+  flex: none; padding-right: var(--space-3); white-space: nowrap;
+  font: 700 13px/28px var(--font-sans); color: var(--texto-2);
+}
+.op-rituais .topo .cont b { font: 800 16px/1 var(--font-sans); color: var(--texto); font-variant-numeric: tabular-nums; }
+
+.op-grade-rituais {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start;
+  list-style: none; margin: 0; padding: var(--space-2) 26px var(--space-2) var(--space-3); box-sizing: border-box;
+  height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+}
+.op-grade-rituais::-webkit-scrollbar { display: none; }
+.op-grade-vazia {
+  grid-column: 1 / -1; padding: var(--space-8) var(--space-4); text-align: center;
+  font: 400 14px/20px var(--font-maquina); color: var(--texto-3);
+}
+
+/* ---------- Card ---------- */
+.op-ritual {
+  position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-rows: 100%;
+  column-gap: 10px; align-items: center; height: 78px; box-sizing: border-box;
+  padding: 8px 10px 8px 8px; background: var(--fundo-200); border: 1px solid var(--linha-forte);
+  cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: pan-y;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+/* Nome e etiqueta formam um bloco centralizado na altura do card, seja o nome de 1 ou 2 linhas. */
+.op-ritual .op-sigilo { width: 48px; height: 48px; }
+.op-ritual .txt { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; height: 100%; }
+.op-ritual .nome {
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  font: 700 13.5px/16px var(--font-display); letter-spacing: 0.02em; color: var(--texto);
+  hyphens: auto; overflow-wrap: break-word;
+}
+.op-ritual .rod { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.op-ritual:hover { border-color: var(--texto-3); }
+/* Selecionado: faixa da cor do elemento no topo, brilho leve e contorno claro mais suave. */
+.op-ritual.sel {
+  background: var(--fundo-300); border-color: rgba(236, 231, 221, 0.45);
+  box-shadow: 0 0 14px -4px var(--el);
+}
+.op-ritual.sel::before { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 3px; background: var(--el); }
+.op-ritual:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.op-ritual.arrastando { opacity: 0.4; }
+
+/* Catálogo: "+" redondo no canto; já conhecido fica esmaecido com ✓. */
+.op-catalogo .op-ritual { padding-right: 40px; }
+.op-ritual .mais,
+.op-ritual .conhecido {
+  position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; display: grid; place-items: center;
+  padding: 0; border-radius: var(--radius-full); border: 1px solid var(--linha-forte);
+}
+.op-ritual .mais { background: var(--fundo-100); color: var(--papel); cursor: pointer; transition: background-color 0.2s, border-color 0.2s; }
+.op-ritual .mais svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; }
+/* Só em aparelhos com mouse: no toque o :hover "gruda" e o + ficaria vermelho depois de remover. */
+@media (hover: hover) { .op-ritual .mais:hover { background: var(--acento); border-color: var(--acento); } }
+/* Ao voltar do × para o +, o botão reaparece no estado inicial com a mesma entrada do + do catálogo. */
+.op-ritual .mais svg { animation: op-mais-volta 0.2s ease-out; }
+.op-ritual .mais:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.op-ritual .conhecido { color: var(--texto-2); }
+/* Já conhecido: depois do ✓, o botão vira um × vermelho para tirar dos rituais conhecidos. */
+.op-ritual .remover {
+  position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0;
+  border-radius: var(--radius-full); border: 1px solid var(--acento); background: var(--acento); color: var(--papel);
+  cursor: pointer; animation: op-vira-remover 0.35s ease-out;
+}
+.op-ritual .remover svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; animation: op-mais-volta 0.25s ease-out; }
+.op-ritual .remover:hover { filter: brightness(1.15); }
+.op-ritual .remover:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+@keyframes op-vira-remover { from { background: var(--papel); border-color: var(--papel); color: var(--tinta); } }
+.op-ritual .conhecido svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* Já conhecido: o card esmaece, mas o botão de remover continua com a cor cheia. */
+.op-ritual.ja > :not(.remover):not(.conhecido) { opacity: 0.62; }
+/* Recém-adicionado: o ✓ aparece com o mesmo "pulo" e traço do + do catálogo de itens. */
+.op-ritual .conhecido.novo { background: var(--papel); border-color: var(--papel); color: var(--tinta); animation: op-mais-pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1.4); }
+.op-ritual .conhecido.novo path { stroke-dasharray: 22; stroke-dashoffset: 22; animation: op-check 0.3s 0.06s ease-out forwards; }
+
+/* ---------- Detalhes ---------- */
+/* Estado vazio: o símbolo do Ocultista no lugar do ícone, na mesma cor apagada. */
+.op-detalhes .vazio .vazio-img {
+  display: block; width: 110px; height: 110px; margin: 0 auto var(--space-3); background: var(--linha-forte);
+  -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat;
+}
+.op-detalhes.rit { background: rgba(27, 27, 30, 0.94); overflow: hidden; }
+/* Silhueta do sigilo do ritual como "vidro jateado": a forma clara e translúcida, com grão e
+   bordas levemente difusas, sem cor sólida (não depende de color-mix). */
+.op-detalhes .marca {
+  position: absolute; right: -8%; top: 50%; z-index: 0; height: 86%; aspect-ratio: 1; transform: translateY(-50%);
+  pointer-events: none; opacity: 1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, rgba(236, 231, 221, 0.11), rgba(236, 231, 221, 0.04));
+  -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat;
+  filter: blur(0.6px) opacity(0.65);
+  animation: op-marca-entra 0.25s ease-out;
+}
+/* Respingos cobrindo o painel inteiro (fundo da escolha de elemento). */
+.op-detalhes .marca.respingos {
+  inset: 0; height: auto; aspect-ratio: auto; transform: none;
+  -webkit-mask-size: cover; mask-size: cover;
+}
+@keyframes op-marca-entra { from { opacity: 0; } }
+.op-detalhes.rit > .rolar,
+.op-detalhes.rit > .vazio { position: relative; z-index: 1; }
+.op-detalhes.rit > .op-det-acoes:not(.flutuante) { position: relative; z-index: 1; }
+.op-detalhes.rit > .op-det-compacto { z-index: 2; }
+.op-detalhes.rit > .op-det-acoes.flutuante { z-index: 3; }
+
+.op-rit-topo { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: var(--space-3); align-items: center; }
+.op-rit-topo .op-sigilo { width: 80px; height: 80px; }
+.op-rit-topo .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.op-detalhes.com-flutuante .op-rit-topo { opacity: calc(1 - var(--p, 0) * 1.6); }
+.op-det-compacto .op-sigilo { width: 28px; height: 28px; }
+
+.rit .op-ficha span { white-space: normal; }
+.rit .op-ficha .custo span { color: var(--pe); }
+
+.op-forma { margin-top: var(--space-2); padding: 8px 10px; border: 1px solid var(--linha-forte); background: rgba(10, 10, 11, 0.35); }
+.op-forma .cab { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.op-forma .cab b { font: 800 12px/1 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--papel); }
+.op-forma .cab .pe { font: 800 15px/1 var(--font-sans); color: var(--pe); font-variant-numeric: tabular-nums; }
+.op-forma .cab small { font: 500 11px/1 var(--font-sans); color: var(--texto-2); }
+.op-forma p { margin: 0; font: 400 13.5px/19px var(--font-sans); color: var(--texto); }
+
+.op-custo-par { margin: 0; font: 400 13px/19px var(--font-sans); color: var(--texto-2); }
+.op-custo-par b { color: var(--texto); }
+.op-custo-par.medo { padding: 6px 8px; border: 1px solid var(--san); background: rgba(168, 115, 245, 0.08); color: var(--texto); }
+.op-pagina { margin: var(--space-3) 0 0; font: 400 12px/1 var(--font-maquina); color: var(--texto-3); }
+
+/* Escolha do elemento (Amaldiçoar Arma) na prévia do catálogo: os símbolos lado a lado,
+   cada um pulsando na cor do seu elemento. */
+.op-escolhe-el {
+  position: relative; z-index: 1; height: 100%; min-height: 0; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4);
+}
+.op-escolhe-el .cab { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.op-escolhe-el .cab b { font: 800 15px/1.2 var(--font-display); letter-spacing: 0.03em; color: var(--texto); }
+.op-escolhe-el .cab span { font: 500 12px/16px var(--font-sans); color: var(--texto-2); }
+.op-escolhe-el .cab .op-link { flex: none; padding: 2px 0; font-size: 12px; }
+
+.op-elementos { position: relative; flex: 1; min-height: 0; }
+.op-elementos .elemento {
+  position: absolute; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: var(--space-1);
+  background: none; border: 0; color: var(--c); cursor: pointer; transition: transform 0.15s;
+  font: 800 9px/1 var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+}
+.op-elementos .elemento i {
+  display: block; width: 60px; height: 74px; background: var(--c);
+  -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat;
+}
+/* Brilho pulsante na cor do elemento (o drop-shadow acompanha a forma do símbolo). */
+/* Flutuação: cada símbolo passeia num raio pequeno (~6px) em volta do seu lugar, cada um no seu ritmo. */
+.op-elementos .elemento { animation: op-flutuar var(--dur, 6s) ease-in-out infinite; animation-delay: var(--atraso); }
+.op-elementos .elemento:not(.off) {
+  animation: op-brilho-elemento 2.4s ease-in-out infinite, op-flutuar var(--dur, 6s) ease-in-out infinite;
+  animation-delay: var(--atraso), var(--atraso);
+}
+@keyframes op-flutuar {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: 5px -4px; rotate: 2deg; }
+  50% { translate: 1px -7px; rotate: -1deg; }
+  75% { translate: -5px -2px; rotate: -2deg; }
+}
+@keyframes op-brilho-elemento {
+  0%, 100% { filter: drop-shadow(0 0 2px var(--c)) drop-shadow(0 0 4px var(--c)); }
+  50% { filter: drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 12px var(--c)); }
+}
+.op-elementos .elemento:not(.off):focus-visible { transform: translate(-50%, -50%) scale(1.1); outline: none; }
+@media (hover: hover) { .op-elementos .elemento:not(.off):hover { transform: translate(-50%, -50%) scale(1.1); } }
+.op-elementos .elemento.off { color: var(--texto-3); opacity: 0.35; cursor: not-allowed; }
+.op-elementos .elemento.off i { background: var(--texto-3); }
+
+/* ---------- Folha de edição ---------- */
+.op-folha-lateral .img-troca .op-sigilo { width: 64px; height: 64px; }
+.op-folha-lateral .img-troca .nota { margin: 0; }
+.op-folha-lateral .op-seg.el button.on { background: var(--c); border-color: var(--c); color: var(--tinta); }
+
+@media (prefers-reduced-motion: reduce) {
+  .op-detalhes .marca, .op-ritual .conhecido.novo, .op-ritual .conhecido.novo path, .op-ritual .remover, .op-ritual .remover svg, .op-ritual .mais svg { animation: none; }
+  .op-elementos .elemento { animation: none; }
+  .op-elementos .elemento:not(.off) { animation: none; filter: drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 8px var(--c)); }
+  .op-ritual .conhecido.novo path { stroke-dashoffset: 0; }
+}
+
+/* Detalhes com botão flutuante: o conteúdo começa um pouco mais abaixo, dando respiro entre o
+   botão (Editar/Adicionar) e o nome. */
+.op-detalhes.com-flutuante > .rolar { padding-top: calc(var(--space-3) + 22px); }

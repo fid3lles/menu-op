@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { PopupConfirma } from '@/components/PopupConfirma'
+import { Segmentado } from '@/components/Segmentado'
 import {
   ALCANCES,
   ELEMENTOS,
@@ -113,30 +114,6 @@ function itemDe(r: Rascunho, base: ItemInventario | null): ItemInventario {
         }
       : undefined,
   }
-}
-
-function Segmentado<T extends string | number>({
-  opcoes,
-  valor,
-  onMudar,
-  cat,
-  rotulo,
-}: {
-  opcoes: [T, string][]
-  valor: T
-  onMudar: (v: T) => void
-  cat?: boolean
-  rotulo: string
-}) {
-  return (
-    <div className={`op-seg${cat ? ' cat' : ''}`} role="radiogroup" aria-label={rotulo}>
-      {opcoes.map(([v, nome]) => (
-        <button type="button" key={String(v)} role="radio" aria-checked={v === valor} className={v === valor ? 'on' : undefined} onClick={() => onMudar(v)}>
-          {nome}
-        </button>
-      ))}
-    </div>
-  )
 }
 
 /** Folha lateral "Editar item" / "Novo item" — todos os campos editáveis (homebrew, R-02). */
@@ -376,36 +353,11 @@ export function FolhaItem({ item, aberta, pedirRemocao, onSalvar, onRemover, onF
         </div>
       </form>
 
-      {confirmando &&
-        item &&
-        createPortal(
-          <div
-            className="op-confirma-veu"
-            onPointerDown={(e) => e.target === e.currentTarget && setConfirmando(false)}
-            onKeyDown={(e) => {
-              // Esc fecha só o popup, não a bandeja de edição por trás.
-              if (e.key !== 'Escape') return
-              e.stopPropagation()
-              setConfirmando(false)
-            }}
-          >
-            <div className="op-confirma-pop" role="alertdialog" aria-modal="true" aria-labelledby="op-confirma-titulo">
-              <h2 id="op-confirma-titulo">Remover item</h2>
-              <p>
-                Remover <b>{item.nome}</b> do inventário? Esta ação não pode ser desfeita.
-              </p>
-              <div className="botoes">
-                <button className="op-btn2" onClick={() => setConfirmando(false)} autoFocus>
-                  Cancelar
-                </button>
-                <button className="op-btn2 perigo cheio" onClick={() => onRemover(item)}>
-                  Remover
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
+      {confirmando && item && (
+        <PopupConfirma titulo="Remover item" onConfirmar={() => onRemover(item)} onCancelar={() => setConfirmando(false)}>
+          Remover <b>{item.nome}</b> do inventário? Esta ação não pode ser desfeita.
+        </PopupConfirma>
+      )}
 
       <div className="acoes">
         {item && (

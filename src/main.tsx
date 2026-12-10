@@ -11,6 +11,10 @@ import '@fontsource/alegreya-sans/800.css'
 import '@fontsource/special-elite/400.css'
 import App from './App.tsx'
 import './index.css'
+import { carregarRetratoUrl } from './lib/retratoStorage'
+
+// Começa a ler o retrato do IndexedDB já na abertura, antes da Ficha montar.
+void carregarRetratoUrl()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,6 +1,6 @@
 import { ELEMENTOS } from '@/data/itens'
 import type { ItemInventario } from '@/types/itens'
-import { iconeDe } from './icones'
+import { IconeItem } from './IconeItem'
 import { useMidia } from './useMidia'
 
 interface Props {
@@ -18,7 +18,7 @@ export function ImagemItem({ item, previa }: Props) {
       {url ? (
         <img src={url} alt="" />
       ) : (
-        <svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconeDe(item) }} />
+        <IconeItem item={item} />
       )}
     </div>
   )

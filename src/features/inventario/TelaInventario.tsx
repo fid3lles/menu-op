@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { PREFIXO_PERSONALIZADO } from '@/data/itens'
 import { apagarMidia, salvarMidia } from '@/lib/midiaStorage'
 import { useCharacterStore } from '@/store/characterStore'
 import type { Character } from '@/types/character'
@@ -41,7 +42,15 @@ export function TelaInventario({ character }: Props) {
   const item = itens.find((i) => i.id === selecionado) ?? null
 
   function adicionarDoCatalogo(c: ItemCatalogo) {
-    const novo: ItemInventario = { ...structuredClone(c), id: crypto.randomUUID(), melhorias: [] }
+    // Item personalizado: copia o molde inteiro (com melhorias) e continua sem catalogoId.
+    const molde = c.catalogoId.startsWith(PREFIXO_PERSONALIZADO)
+      ? (useCharacterStore.getState().character?.itensPersonalizados ?? []).find(
+          (p) => PREFIXO_PERSONALIZADO + p.id === c.catalogoId,
+        )
+      : undefined
+    const novo: ItemInventario = molde
+      ? { ...structuredClone(molde), id: crypto.randomUUID() }
+      : { ...structuredClone(c), id: crypto.randomUUID(), melhorias: [] }
     salvarItens([...(useCharacterStore.getState().character?.inventario ?? []), novo])
     ultimoAdicionado.current = novo.id
     avisar(`${c.nome} adicionado`)
@@ -76,7 +85,14 @@ export function TelaInventario({ character }: Props) {
     }
     const atuais = useCharacterStore.getState().character?.inventario ?? []
     const existe = atuais.some((i) => i.id === final.id)
-    salvarItens(existe ? atuais.map((i) => (i.id === final.id ? final : i)) : [...atuais, final])
+    if (existe) salvarItens(atuais.map((i) => (i.id === final.id ? final : i)))
+    else {
+      // Item criado agora: vai para o inventário e fica guardado como molde em "Personalizados".
+      // O molde não leva a foto, que pertence ao item do inventário.
+      const moldes = useCharacterStore.getState().character?.itensPersonalizados ?? []
+      const molde: ItemInventario = { ...structuredClone(final), id: crypto.randomUUID(), imagemId: undefined }
+      updateCharacter({ inventario: [...atuais, final], itensPersonalizados: [...moldes, molde] })
+    }
     setFolha(null)
     setSelecionado(final.id)
     if (!existe) setCatalogo(false)
@@ -141,6 +157,7 @@ export function TelaInventario({ character }: Props) {
         onFechar={fecharCatalogo}
         onAdicionar={adicionarDoCatalogo}
         onCriar={() => setFolha({ item: null, remover: false, chave: Date.now() })}
+        personalizados={character.itensPersonalizados ?? []}
       />
       {folha && (
         <FolhaItem

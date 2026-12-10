@@ -1,24 +1,26 @@
 import { useEffect, useState } from 'react'
-import { carregarMidia } from '@/lib/midiaStorage'
+import { carregarUrl, midiaEmCache } from '@/lib/midiaStorage'
 
-/** URL temporária de uma mídia do IndexedDB (ou `null` enquanto carrega / se não existir). */
+/**
+ * URL de uma mídia do IndexedDB (ou `null` enquanto carrega / se não existir).
+ * Usa o cache de URLs: uma foto já vista aparece na hora quando a tela volta.
+ */
 export function useMidia(chave: string | undefined) {
-  const [midia, setMidia] = useState<{ chave: string; url: string } | null>(null)
+  const [carregada, setCarregada] = useState<{ chave: string; url: string } | null>(null)
 
   useEffect(() => {
-    if (!chave) return
-    let url: string | null = null
+    if (!chave || midiaEmCache(chave) !== undefined) return
     let vivo = true
-    void carregarMidia(chave).then((blob) => {
-      if (!blob || !vivo) return
-      url = URL.createObjectURL(blob)
-      setMidia({ chave, url })
+    void carregarUrl(chave).then((m) => {
+      if (vivo && m) setCarregada({ chave, url: m.url })
     })
     return () => {
       vivo = false
-      if (url) URL.revokeObjectURL(url)
     }
   }, [chave])
 
-  return chave && midia?.chave === chave ? midia.url : null
+  if (!chave) return null
+  const emCache = midiaEmCache(chave)
+  if (emCache !== undefined) return emCache?.url ?? null
+  return carregada?.chave === chave ? carregada.url : null
 }

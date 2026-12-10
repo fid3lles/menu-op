@@ -1,7 +1,7 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react'
 import { ELEMENTOS, ROMANO, valoresDe } from '@/data/itens'
 import type { ItemInventario } from '@/types/itens'
-import { iconeDe } from './icones'
+import { IconeItem } from './IconeItem'
 
 interface Props extends HTMLAttributes<HTMLLIElement> {
   item: ItemInventario
@@ -32,7 +32,7 @@ export function LinhaItem({ item, selecionado, arrastando, fim, className = '', 
         className="ic"
         style={item.elemento ? ({ '--c': `var(${ELEMENTOS[item.elemento]})` } as CSSProperties) : undefined}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconeDe(item) }} />
+        <IconeItem item={item} />
       </span>
       <span className="nome">{item.nome}</span>
       {temDano ? <span className="c2">{v.dano}</span> : <span className="c2 cat">{ROMANO[v.categoria]}</span>}

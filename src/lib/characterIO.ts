@@ -9,6 +9,7 @@ import {
   type RecursoKey,
 } from '@/types/character'
 import type { DadosArma, ItemInventario } from '@/types/itens'
+import type { Circulo, ElementoRitual, FormaRitual, RitualFicha } from '@/types/rituais'
 
 const ATTRIBUTE_KEYS: AttributeKey[] = ['agi', 'for', 'int', 'pre', 'vig']
 const RECURSO_KEYS: RecursoKey[] = ['pv', 'san', 'pe']
@@ -93,6 +94,47 @@ function lerInventario(data: unknown): ItemInventario[] | undefined {
 }
 
 /** Mantém só perícias conhecidas, com grau válido (0/5/10/15). */
+const ELEMENTOS_RITUAL: ElementoRitual[] = ['conhecimento', 'energia', 'morte', 'sangue', 'medo']
+
+function lerForma(data: unknown): FormaRitual | undefined {
+  if (!isRecord(data)) return undefined
+  return {
+    peExtra: isNumber(data.peExtra) ? Math.max(0, Math.trunc(data.peExtra)) : 0,
+    requisito: texto(data.requisito),
+    efeito: typeof data.efeito === 'string' ? data.efeito : '',
+  }
+}
+
+/** Mantém só rituais com nome; elemento e círculo inválidos voltam ao padrão. */
+function lerRituais(data: unknown): RitualFicha[] | undefined {
+  if (!Array.isArray(data)) return undefined
+  const out: RitualFicha[] = []
+  for (const d of data) {
+    if (!isRecord(d) || !texto(d.nome)) continue
+    const circulo = isNumber(d.circulo) ? Math.min(4, Math.max(1, Math.trunc(d.circulo))) : 1
+    const str = (v: unknown) => (typeof v === 'string' ? v : '')
+    out.push({
+      id: texto(d.id) ?? crypto.randomUUID(),
+      catalogoId: texto(d.catalogoId),
+      nome: d.nome as string,
+      elemento: ELEMENTOS_RITUAL.includes(d.elemento as ElementoRitual) ? (d.elemento as ElementoRitual) : 'conhecimento',
+      elementoEscolhido: d.elementoEscolhido === true || undefined,
+      circulo: circulo as Circulo,
+      execucao: str(d.execucao),
+      alcance: str(d.alcance),
+      alvoArea: str(d.alvoArea),
+      duracao: str(d.duracao),
+      resistencia: texto(d.resistencia),
+      efeito: str(d.efeito),
+      discente: lerForma(d.discente),
+      verdadeiro: lerForma(d.verdadeiro),
+      requerTrilha: texto(d.requerTrilha),
+      pagina: isNumber(d.pagina) ? Math.trunc(d.pagina) : undefined,
+    })
+  }
+  return out
+}
+
 function lerPericias(data: unknown): Character['pericias'] {
   if (!isRecord(data)) return undefined
   const graus = GRAUS.map((g) => g.valor as number)
@@ -139,6 +181,8 @@ export function parseCharacterJson(text: string): Character {
     recursos: lerRecursos(data.recursos),
     defesa: lerDefesa(data.defesa),
     inventario: lerInventario(data.inventario),
+    itensPersonalizados: lerInventario(data.itensPersonalizados),
+    rituais: lerRituais(data.rituais),
     criadoEm: typeof data.criadoEm === 'string' ? data.criadoEm : now,
     atualizadoEm: now,
   }

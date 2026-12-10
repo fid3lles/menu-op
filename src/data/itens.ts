@@ -181,3 +181,6 @@ export function espacosUsados(itens: ItemInventario[]) {
 }
 
 export const margemTexto = (m: number) => (m >= 20 ? '20' : `${m}–20`)
+
+/** Prefixo do catalogoId com que os itens personalizados do jogador aparecem no catálogo. */
+export const PREFIXO_PERSONALIZADO = 'pers:'

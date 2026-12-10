@@ -56,6 +56,11 @@
   inset: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
     max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
 }
+/* Contorno do catálogo no mesmo tom discreto da bandeja de edição. */
+.op-modal {
+  border-color: rgba(236, 231, 221, 0.22);
+  box-shadow: inset 0 0 0 3px var(--fundo-100), inset 0 0 0 4px rgba(236, 231, 221, 0.1), var(--elevacao);
+}
 
 @media (max-width: 760px) {
   .op-miolo { gap: var(--space-3); }
@@ -77,14 +82,20 @@
 .op-det-acoes.flutuante { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 2; padding: 0; border-top: 0; }
 .op-det-acoes.flutuante .op-btn2 {
   min-height: 32px; padding: 0 var(--space-3); font-size: 12px;
-  background: rgba(18, 18, 20, 0.92);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }
+/* Botão sem preenchimento ganha fundo escuro para ler sobre o texto; o "cheio" (Adicionar) mantém o vermelho. */
+.op-det-acoes.flutuante .op-btn2:not(.cheio) { background: rgba(18, 18, 20, 0.92); }
 /* O nome do item não passa por baixo do botão. */
-.op-detalhes.com-flutuante .op-det-topo { padding-right: 104px; }
+/* Só o nome desvia do botão; os selos de categoria e espaço usam a largura toda, abaixo dele. */
+/* Só as linhas do nome que ficam à altura do botão desviam dele (um "float" do tamanho do botão);
+   as de baixo usam a largura toda. */
+.op-detalhes.com-flutuante .op-det-nome::before {
+  content: ""; float: right; width: calc(var(--acoes-w, 96px) - 2px); height: var(--nome-desvio, 0px);
+}
 /* Nomes longos ficam menores e quebram com hífen em vez de vazar por baixo do botão. */
-.op-detalhes.com-flutuante .op-det-nome { min-width: 0; hyphens: auto; overflow-wrap: break-word; }
+.op-detalhes.com-flutuante .op-det-nome { min-width: 0; overflow-wrap: normal; }
 .op-detalhes.com-flutuante .op-det-nome.longo { font-size: 16px; }
 
 /* Cabeçalho compacto: aparece aos poucos conforme o topo (imagem, nome, selos) sai de vista,
@@ -93,8 +104,8 @@
 .op-det-compacto {
   position: absolute; top: 0; left: 0; right: 0; z-index: 1;
   height: 48px; display: flex; align-items: center; gap: var(--space-2);
-  padding: 0 116px 0 var(--space-4);
-  background: rgba(18, 18, 20, 0.96);
+  padding: 0 calc(var(--acoes-w, 96px) + var(--space-4)) 0 var(--space-4);
+  background: rgb(20, 20, 22);
   border-bottom: 1px solid rgba(236, 231, 221, calc(var(--p, 0) * 0.12));
   box-shadow: 0 6px 14px rgba(0, 0, 0, calc(var(--p, 0) * 0.45));
   opacity: var(--p, 0);
@@ -139,4 +150,156 @@
 @keyframes op-confirma-pop { from { opacity: 0; transform: scale(0.94); } }
 @media (prefers-reduced-motion: reduce) {
   .op-confirma-veu, .op-confirma-pop { animation: none; }
+}
+
+/* Botão de fechar padrão das janelas (dice tray, catálogo, edição de item): quadrado com X. */
+.op-fechar {
+  width: 36px; height: 36px; border-radius: 0;
+  border: 1px solid rgba(236, 231, 221, 0.22);
+  background: rgba(18, 18, 20, 0.6);
+  color: var(--texto-2);
+  transition: border-color 0.15s, color 0.15s;
+}
+.op-fechar svg { width: 16px; height: 16px; }
+.op-fechar:hover { border-color: rgba(236, 231, 221, 0.5); color: var(--texto); }
+
+/* ---------- Catálogo: filtros numa linha só ----------
+   [tipos de item (rolagem própria)] | Cat. [categorias (rolagem própria)] [filtro avançado] */
+.op-catalogo .op-filtros {
+  flex-direction: row; align-items: center; gap: var(--space-2);
+  padding: 0 var(--space-3) 6px var(--space-4);
+}
+.op-filtros .op-chips-rolagem.tipos { flex: 1 1 auto; min-width: 0; }
+.op-filtros .op-chips-rolagem.cats { flex: 0 1 auto; min-width: 72px; }
+.op-filtros > .sep { flex: none; width: 1px; height: 18px; background: var(--linha-forte); }
+.op-filtros > .rot {
+  flex: none; font: 700 9px/1 var(--font-sans); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--texto-3);
+}
+/* Fade nas pontas quando há mais chips escondidos para aquele lado. */
+.op-chips-rolagem { --fade: 28px; padding: 2px 0; }
+.op-chips-rolagem.fade-ini {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+}
+.op-chips-rolagem.fade-fim {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--fade));
+  mask-image: linear-gradient(to left, transparent, #000 var(--fade));
+}
+.op-chips-rolagem.fade-ini.fade-fim {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+
+/* Botão de filtro avançado: só habilita com um tipo de item escolhido. */
+.op-filtro-av { position: relative; flex: none; }
+.op-btn-filtro {
+  position: relative; width: 34px; height: 30px; display: grid; place-items: center; padding: 0;
+  background: none; border: 1px solid rgba(236, 231, 221, 0.22); color: var(--texto-2); cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, opacity 0.15s;
+}
+.op-btn-filtro svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.op-btn-filtro:not(:disabled):hover, .op-btn-filtro.on { border-color: rgba(236, 231, 221, 0.5); color: var(--texto); }
+.op-btn-filtro.on { background: rgba(236, 231, 221, 0.06); }
+.op-btn-filtro:disabled { opacity: 0.35; cursor: not-allowed; }
+.op-btn-filtro:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.op-btn-filtro b {
+  position: absolute; top: -7px; right: -7px; min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: var(--radius-full); background: var(--acento); color: var(--papel);
+  font: 800 10px/16px var(--font-sans); text-align: center;
+}
+.op-painel-av {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 5;
+  width: min(340px, calc(100vw - 64px)); max-height: calc(100dvh - 150px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3);
+  background: var(--fundo-100); border: 1px solid rgba(236, 231, 221, 0.22); box-shadow: var(--elevacao);
+  scrollbar-width: thin; scrollbar-color: var(--linha-forte) transparent;
+  animation: op-painel-av 0.16s ease-out;
+}
+@keyframes op-painel-av { from { opacity: 0; transform: translateY(-4px); } }
+.op-painel-av .cab {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  font: 800 12px/1 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--papel);
+}
+.op-painel-av .cab .op-link { padding: 2px 0; font-size: 12px; }
+.op-painel-av .secao .rot {
+  display: block; margin-bottom: 6px; font: 700 9px/1 var(--font-sans);
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-3);
+}
+.op-painel-av .op-chips { flex-wrap: wrap; overflow: visible; }
+.op-painel-av .vazio { margin: 0; font: 400 13px/18px var(--font-maquina); color: var(--texto-3); }
+@media (prefers-reduced-motion: reduce) { .op-painel-av { animation: none; } }
+
+/* Cabeçalho compacto e botão flutuante dos detalhes não cobrem a barra de rolagem. */
+.op-det-compacto { right: var(--barra-w, 0px); }
+.op-det-acoes.flutuante { right: calc(var(--space-2) + var(--barra-w, 0px)); }
+
+/* X para apagar a pesquisa: aparece com o campo em foco e algo digitado. */
+.op-busca .limpar-busca {
+  flex: none; display: none; place-items: center; width: 26px; height: 26px; margin-right: -6px; padding: 0;
+  background: none; border: 0; color: var(--texto-2); cursor: pointer;
+}
+.op-busca:focus-within .limpar-busca { display: grid; }
+.op-busca .limpar-busca svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.op-busca .limpar-busca:hover { color: var(--texto); }
+.op-busca .limpar-busca:focus-visible { outline: 2px solid var(--foco); }
+
+/* "+" do catálogo: check animado depois de adicionar, depois volta ao "+". */
+.op-catalogo .op-item .mais { transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+.op-catalogo .op-item .mais svg { animation: op-mais-volta 0.2s ease-out; }
+.op-catalogo .op-item .mais.feito,
+.op-catalogo .op-item .mais.feito:hover {
+  background: var(--papel); border-color: var(--papel); color: var(--tinta);
+  animation: op-mais-pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1.4);
+}
+.op-catalogo .op-item .mais.feito svg { animation: none; stroke-width: 2.6; stroke-linejoin: round; }
+.op-catalogo .op-item .mais .check { stroke-dasharray: 22; stroke-dashoffset: 22; animation: op-check 0.3s 0.06s ease-out forwards; }
+@keyframes op-mais-pop { 0% { transform: scale(0.82); } 60% { transform: scale(1.12); } 100% { transform: none; } }
+@keyframes op-check { to { stroke-dashoffset: 0; } }
+@keyframes op-mais-volta { from { opacity: 0; transform: rotate(-90deg) scale(0.6); } }
+@media (prefers-reduced-motion: reduce) {
+  .op-catalogo .op-item .mais.feito, .op-catalogo .op-item .mais svg { animation: none; }
+  .op-catalogo .op-item .mais .check { animation: none; stroke-dashoffset: 0; }
+}
+
+/* Linha do catálogo: "+" um pouco mais à direita, com mais respiro para o número de espaços. */
+.op-catalogo .op-item,
+.op-catalogo .op-itens-cab { grid-template-columns: 22px minmax(0, 1fr) 60px 40px 30px 44px; }
+.op-catalogo .op-item { padding-right: var(--space-1); }
+.op-catalogo .op-itens-cab { padding-right: calc(26px + var(--space-1)); }
+.op-catalogo .op-item .mais { margin-left: 0; justify-self: end; }
+
+/* Rodapé do catálogo: contagem e "Limpar filtros" à esquerda, "Criar item personalizado"
+   à direita com o mesmo visual do "Adicionar item" do inventário. */
+.op-catalogo .op-modal-rod { display: flex; justify-content: space-between; padding: 6px var(--space-4); }
+.op-catalogo .op-modal-rod .info { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.op-catalogo .op-modal-rod .op-add { margin: 0; min-height: 34px; padding: 0 var(--space-6); }
+
+/* Chip desabilitado (ex.: "Personalizados" sem nenhum item criado). */
+.op-chip:disabled { opacity: 0.35; cursor: not-allowed; }
+.op-chip:disabled:hover { color: var(--texto-2); border-color: var(--linha-forte); }
+
+/* Ícones dos tipos de item: os preenchidos usam a cor como fundo; os de traço seguem com contorno. */
+.op-item .ic svg.ic-tipo.preenchido,
+.op-det-img svg.ic-tipo.preenchido { fill: currentColor; stroke: none; }
+.op-item .ic svg.ic-tipo.traco,
+.op-det-img svg.ic-tipo.traco { stroke-width: 1.8; }
+.op-det-img svg.ic-tipo.preenchido { width: 34px; height: 34px; }
+.op-det-compacto .op-det-img svg.ic-tipo.preenchido { width: 18px; height: 18px; }
+.op-item .ic svg.ic-tipo.preenchido { width: 18px; height: 18px; }
+
+/* No toque o :hover "gruda": o + do catálogo de itens não fica vermelho depois do toque. */
+@media (hover: none) {
+  .op-catalogo .op-item .mais:hover:not(.feito) { border-color: var(--linha-forte); background: var(--fundo-200); }
+}
+
+/* Estado vazio dos Detalhes do item: a mão com a pistola em cinza "jateado" (tons da arte sem cor,
+   translúcidos, com grão e bordas levemente difusas). */
+.op-detalhes .vazio .vazio-foto {
+  display: block; width: 150px; aspect-ratio: 234 / 160; margin: 0 auto var(--space-3);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--img) center / contain no-repeat;
+  -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat;
+  filter: grayscale(1) contrast(0.75) brightness(1.15) blur(0.5px); opacity: 0.32;
 }

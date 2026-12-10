@@ -1,36 +1,40 @@
 /*
  * Menu OP — MenuLeque (versão do app).
  * Partiu do componente do design system e foi alterado a pedido:
- * botão maior e meio coberto pelo canto da tela, com seta para onde o leque abre;
+ * botão com ícone de grade, dentro do rodapé, que vira um × quando aberto;
  * opções só em texto, maiores e inclinadas como varetas de leque.
  */
 .op-leque {
-  --tam: 88px;      /* diâmetro do botão */
-  --fora: 26px;     /* quanto do botão fica fora da tela, à direita e embaixo */
+  --tam: 40px;      /* tamanho do botão, dentro do rodapé */
   --r0: 84px;       /* distância do centro do botão até o fim de cada texto */
   position: absolute;
-  right: calc(var(--fora) * -1);
-  bottom: calc(var(--fora) * -1);
+  /* Dentro do rodapé, no espaço reservado à direita das barras, centrado na altura. */
+  right: var(--margem-dir);
+  top: 50%;
+  margin-top: calc(var(--tam) / -2);
   width: var(--tam);
   height: var(--tam);
 }
 
-/* Botão: aro papel com anel fino interno, como os discos de Atributos. */
+/* Botão: ícone de grade (4 quadrados) em cinza; aberto, vira um ×. */
 .op-leque-botao {
   position: relative; z-index: 3; width: 100%; height: 100%; padding: 0; cursor: pointer;
-  border-radius: var(--radius-full); background: var(--fundo-000); color: var(--papel);
-  border: 3px solid var(--papel);
-  box-shadow: inset 0 0 0 4px var(--fundo-000), inset 0 0 0 5px rgba(236, 231, 221, 0.45), 0 0 0 1px var(--fundo-000);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  border: 0; background: none; color: var(--texto-3);
+  transition: color 0.2s;
 }
-/* A seta fica na parte visível (acima e à esquerda do centro) e aponta para onde o leque abre. */
-.op-leque-botao .seta {
-  position: absolute; left: 16px; top: 16px; width: 30px; height: 30px;
-  fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
-  transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1.3);
+.op-leque-botao .ic {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  transition: opacity 0.2s, rotate 0.3s cubic-bezier(0.3, 0.7, 0.3, 1.3), scale 0.2s;
 }
-.op-leque.aberto .op-leque-botao { border-color: var(--acento); box-shadow: inset 0 0 0 4px var(--fundo-000), inset 0 0 0 5px rgba(184, 29, 44, 0.5), var(--brilho-acento); }
-.op-leque.aberto .op-leque-botao .seta { transform: rotate(180deg); }
+.op-leque-botao .grade { width: 26px; height: 26px; fill: currentColor; }
+.op-leque-botao .fechar {
+  width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round;
+  opacity: 0; rotate: -90deg; scale: 0.6;
+}
+@media (hover: hover) { .op-leque-botao:hover { color: var(--texto-2); } }
+.op-leque.aberto .op-leque-botao { color: var(--texto); }
+.op-leque.aberto .op-leque-botao .grade { opacity: 0; rotate: 90deg; scale: 0.6; }
+.op-leque.aberto .op-leque-botao .fechar { opacity: 1; rotate: 0deg; scale: 1; }
 .op-leque-botao:focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
 
 /* Véu: cobre a tela toda; qualquer toque nele fecha o menu. */
@@ -61,5 +65,5 @@
 .op-leque .opcao:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .op-leque .opcao, .op-leque-botao .seta, .op-leque .veu { transition: opacity 0.15s !important; }
+  .op-leque .opcao, .op-leque-botao .ic, .op-leque .veu { transition: opacity 0.15s !important; }
 }

@@ -24,6 +24,7 @@ import { Recursos } from './Recursos'
 import { Retrato } from './Retrato'
 import { SecaoFolha } from './SecaoFolha'
 import { TelaInventario } from '@/features/inventario/TelaInventario'
+import { TelaRituais } from '@/features/rituais/TelaRituais'
 
 interface Props {
   character: Character
@@ -41,7 +42,7 @@ export function SheetScreen({ character }: Props) {
   const [menu, setMenu] = useState(false)
   const [secao, setSecao] = useState<SecaoMenu | null>(null)
   /** Miolo mostrado entre o cabeçalho e o rodapé (que não mudam). */
-  const [tela, setTela] = useState<'ficha' | 'inventario'>('ficha')
+  const [tela, setTela] = useState<'ficha' | 'inventario' | 'rituais'>('ficha')
 
   const recursos = {
     pv: recursoDe(character, 'pv'),
@@ -52,7 +53,7 @@ export function SheetScreen({ character }: Props) {
   const nex = character.nex ?? NEX_PADRAO
 
   function escolherSecao(s: SecaoMenu) {
-    if (s === 'ficha' || s === 'inventario') setTela(s)
+    if (s === 'ficha' || s === 'inventario' || s === 'rituais') setTela(s)
     else setSecao(s)
   }
 
@@ -127,6 +128,8 @@ export function SheetScreen({ character }: Props) {
 
       {tela === 'inventario' ? (
         <TelaInventario character={character} />
+      ) : tela === 'rituais' ? (
+        <TelaRituais character={character} />
       ) : (
         <main className="op-corpo">
           <div className="col-atr">
@@ -146,7 +149,7 @@ export function SheetScreen({ character }: Props) {
         valores={recursos}
         onAbrir={setAjuste}
         onMenu={escolherSecao}
-        secaoAtual={tela === 'inventario' ? 'inventario' : undefined}
+        secaoAtual={tela === 'ficha' ? undefined : tela}
       />
 
       {recursoAjustado && (

@@ -1,38 +1,28 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { carregarRetrato, salvarRetrato } from '@/lib/retratoStorage'
+import type { MidiaUrl } from '@/lib/midiaStorage'
+import { carregarRetratoUrl, guardarRetratoEmCache, retratoEmCache, salvarRetrato } from '@/lib/retratoStorage'
 import { MOLDURA_RETRATO } from './arte'
-
-interface Midia {
-  url: string
-  video: boolean
-}
 
 /** Foto ou vídeo 3×4 com moldura de runas. A mídia fica guardada no aparelho (IndexedDB). */
 export function Retrato() {
   const input = useRef<HTMLInputElement>(null)
-  const [midia, setMidia] = useState<Midia | null>(null)
+  // A URL vem do cache: ao voltar para a Ficha, o retrato aparece no primeiro render.
+  const [midia, setMidia] = useState<MidiaUrl | null>(() => retratoEmCache() ?? null)
 
   useEffect(() => {
-    let url: string | null = null
+    if (retratoEmCache() !== undefined) return
     let vivo = true
-    void carregarRetrato().then((blob) => {
-      if (!blob || !vivo) return
-      url = URL.createObjectURL(blob)
-      setMidia({ url, video: blob.type.startsWith('video') })
+    void carregarRetratoUrl().then((m) => {
+      if (vivo && m) setMidia(m)
     })
     return () => {
       vivo = false
-      if (url) URL.revokeObjectURL(url)
     }
   }, [])
 
-  useEffect(() => () => {
-    if (midia) URL.revokeObjectURL(midia.url)
-  }, [midia])
-
   async function escolher(arquivo: File | undefined) {
     if (!arquivo) return
-    setMidia({ url: URL.createObjectURL(arquivo), video: arquivo.type.startsWith('video') })
+    setMidia(guardarRetratoEmCache(arquivo))
     try {
       await salvarRetrato(arquivo)
     } catch {

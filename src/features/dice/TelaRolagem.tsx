@@ -134,8 +134,10 @@ export function TelaRolagem() {
       </div>
 
       <aside className={`op-dados-painel op-rolagem-res${resumo?.critico ? ' crit' : ''}`}>
-        <button className="fechar" aria-label="Fechar" onClick={fechar}>
-          ×
+        <button className="op-fechar fechar" aria-label="Fechar" onClick={fechar}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
         </button>
         <div className="h">
           <span>

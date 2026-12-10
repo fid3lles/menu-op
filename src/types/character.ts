@@ -1,5 +1,6 @@
 import type { Grau, PericiaId } from '@/data/pericias'
 import type { ItemInventario } from './itens'
+import type { RitualFicha } from './rituais'
 
 /**
  * Modelo da ficha. Começa enxuto e cresce junto com o onboarding.
@@ -50,6 +51,10 @@ export interface Character {
   defesa?: DefesaFicha
   /** Itens carregados, na ordem do jogador (D-09). */
   inventario?: ItemInventario[]
+  /** Itens criados pelo jogador ("Criar item personalizado"): moldes para adicionar de novo pelo catálogo. */
+  itensPersonalizados?: ItemInventario[]
+  /** Rituais conhecidos, na ordem do jogador (TELA-RITUAIS). */
+  rituais?: RitualFicha[]
   /** Campos livres para homebrew e dados ainda não modelados. */
   notas?: string
   criadoEm: string

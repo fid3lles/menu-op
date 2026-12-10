@@ -58,8 +58,12 @@ export function MenuLeque({ onEscolher, atual }: Props) {
         aria-label={aberto ? 'Fechar menu' : 'Abrir menu'}
         onClick={() => setAberto((v) => !v)}
       >
-        <svg className="seta" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M18 18 6.5 6.5M6.5 15V6.5H15" />
+        {/* Grade de 4 quadrados (SVG Repo); aberto, vira um ×. */}
+        <svg className="ic grade" viewBox="0 0 1024 1024" aria-hidden="true">
+          <path d="M160 448a32 32 0 01-32-32V160.064a32 32 0 0132-32h256a32 32 0 0132 32V416a32 32 0 01-32 32H160zm448 0a32 32 0 01-32-32V160.064a32 32 0 0132-32h255.936a32 32 0 0132 32V416a32 32 0 01-32 32H608zM160 896a32 32 0 01-32-32V608a32 32 0 0132-32h256a32 32 0 0132 32v256a32 32 0 01-32 32H160zm448 0a32 32 0 01-32-32V608a32 32 0 0132-32h255.936a32 32 0 0132 32v256a32 32 0 01-32 32H608z" />
+        </svg>
+        <svg className="ic fechar" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" />
         </svg>
       </button>
     </div>
