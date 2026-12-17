@@ -11,6 +11,7 @@
 @import './styles/op-menus.css';
 @import './styles/op-tela.css';
 @import './styles/op-dados.css';
+@import './styles/op-carregando.css';
 
 /* Cores do design system expostas ao Tailwind (telas de boas-vindas/onboarding). */
 @theme {
