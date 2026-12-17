@@ -6,13 +6,13 @@ import type { Character } from '@/types/character'
 
 interface Props {
   character: Character
-  /** Chamado quando tudo carregou e o fade de saída terminou. */
+  /** Chamado depois do toque em "Toque para continuar", quando o fade de saída termina. */
   onPronto: () => void
 }
 
 type Etapa = 'carregando' | 'pronto' | 'sem'
 
-/** Tempo mínimo na tela (evita um piscar) e máximo (nada trava a abertura da ficha). */
+/** Tempo mínimo antes do "Toque para continuar" e máximo de espera (nada trava a abertura da ficha). */
 const MINIMO = 700
 const MAXIMO = 8000
 const SAIDA = 280
@@ -24,6 +24,7 @@ const SAIDA = 280
 export function TelaCarregando({ character, onPronto }: Props) {
   const [dados, setDados] = useState<Etapa>('carregando')
   const [retrato, setRetrato] = useState<Etapa>('carregando')
+  const [pronta, setPronta] = useState(false)
   const [saindo, setSaindo] = useState(false)
 
   useEffect(() => {
@@ -40,23 +41,42 @@ export function TelaCarregando({ character, onPronto }: Props) {
     void Promise.race([tarefas, limite]).then(() => {
       if (!vivo) return
       const resta = Math.max(0, MINIMO - (performance.now() - inicio))
-      t = setTimeout(() => {
-        if (!vivo) return
-        setSaindo(true)
-        t = setTimeout(onPronto, SAIDA)
-      }, resta)
+      t = setTimeout(() => vivo && setPronta(true), resta)
     })
     return () => {
       vivo = false
       clearTimeout(t)
     }
-    // Só na abertura da ficha.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Carregou: espera o toque (ou Enter/Espaço) para mostrar a ficha.
+  useEffect(() => {
+    if (!saindo) return
+    const t = setTimeout(onPronto, SAIDA)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saindo])
+  useEffect(() => {
+    if (!pronta) return
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        setSaindo(true)
+      }
+    }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  }, [pronta])
 
   const feitas = [dados, retrato].filter((e) => e !== 'carregando').length
   return (
-    <div className={`op-carregando${saindo ? ' saindo' : ''}`} role="status" aria-live="polite" aria-label="Abrindo a ficha">
+    <div
+      className={`op-carregando${pronta ? ' pronta' : ''}${saindo ? ' saindo' : ''}`}
+      role="status"
+      aria-live="polite"
+      aria-label="Abrindo a ficha"
+      onClick={() => pronta && setSaindo(true)}
+    >
       <div className="luz" />
       <img className="dado" src={dado} alt="" />
       <div className="meio">
@@ -71,6 +91,9 @@ export function TelaCarregando({ character, onPronto }: Props) {
             {retrato === 'carregando' ? 'Carregando o retrato…' : retrato === 'pronto' ? 'Retrato pronto' : 'Sem retrato'}
           </li>
         </ul>
+        <p className="continuar" aria-hidden={!pronta}>
+          Toque para continuar
+        </p>
       </div>
     </div>
   )

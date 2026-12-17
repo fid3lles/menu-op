@@ -3,7 +3,6 @@
   position: fixed; inset: 0; z-index: 60; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
   background: var(--fundo-000); color: var(--texto); font-family: var(--font-sans);
-  animation: op-carregando-entra 0.2s ease-out;
   transition: opacity 0.28s ease;
 }
 .op-carregando.saindo { opacity: 0; pointer-events: none; }
@@ -25,12 +24,21 @@
 .op-carregando li.pronto { color: var(--texto-2); }
 .op-carregando li.pronto::before { content: '✓ '; color: var(--papel); }
 
-@keyframes op-carregando-entra { from { opacity: 0; } }
+/* Sem fade de entrada: a tela cobre a ficha desde o primeiro quadro. O conteúdo é que surge. */
+.op-carregando .meio { animation: op-carregando-surge 0.25s ease-out; }
+@keyframes op-carregando-surge { from { opacity: 0; translate: 0 6px; } }
+.op-carregando.pronta { cursor: pointer; }
+.op-carregando .continuar {
+  margin: 18px 0 0; font: 400 13px/1 var(--font-maquina); letter-spacing: 0.14em; text-transform: uppercase; color: var(--papel);
+  opacity: 0; transition: opacity 0.3s ease;
+}
+.op-carregando.pronta .continuar { opacity: 1; animation: op-carregando-pulsa 1.6s ease-in-out 0.3s infinite; }
 @keyframes op-carregando-flutua { 50% { translate: 0 -8px; opacity: 0.8; } }
 @keyframes op-carregando-pulsa { 50% { opacity: 0.45; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .op-carregando, .op-carregando .dado, .op-carregando li { animation: none; }
+  .op-carregando .meio, .op-carregando .dado, .op-carregando li, .op-carregando .continuar { animation: none; }
 }
 html[data-movimento='sim'] .op-carregando .dado,
-html[data-movimento='sim'] .op-carregando li { animation: none; }
+html[data-movimento='sim'] .op-carregando li,
+html[data-movimento='sim'] .op-carregando .continuar { animation: none; }
