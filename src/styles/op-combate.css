@@ -1,0 +1,121 @@
+/* Menu OP — Tela de Combate (TELA-COMBATE.md). Base do design system + encaixe no app. */
+
+.op-atk{display:grid;grid-template-columns:minmax(0,1fr) auto 70px 52px;align-items:center;column-gap:var(--space-2);min-height:40px;border-bottom:1px solid var(--linha);cursor:pointer;user-select:none;-webkit-user-select:none}
+.op-atk .nome{font:600 14px/18px var(--font-sans);letter-spacing:.02em;text-transform:uppercase;color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-atk .nome small{display:block;font:500 10px/12px var(--font-sans);letter-spacing:.04em;text-transform:none;color:var(--texto-3)}
+.op-atk .info{font:700 12px/1 var(--font-sans);color:var(--texto-2);white-space:nowrap}
+.op-atk .info.pe{color:var(--pe)}
+.op-atk .dano{text-align:right;font:700 15px/1 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--texto)}
+.op-atk .dano.cura{color:var(--texto);font-size:13px}
+.op-atk .crit{text-align:right;font:700 13px/1 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--texto-2)}
+.op-atk:hover{background:rgba(38,38,42,.5)}
+.op-atk.sel{background:var(--fundo-300);box-shadow:inset 0 0 0 1.5px var(--papel);border-bottom-color:transparent}
+.op-atk.off .nome,.op-atk.off .dano,.op-atk.off .info{opacity:.45}
+.op-atk:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.op-aviso{display:flex;gap:6px;align-items:flex-start;padding:6px 8px;border:1px solid var(--acento-texto);font:500 12px/16px var(--font-sans);color:var(--texto)}
+.op-aviso b{color:var(--acento-texto)}
+.op-aviso.leve{border-color:var(--linha-forte);color:var(--texto-2)}
+.op-conta{margin:6px 0 0;font:400 13px/18px var(--font-maquina);color:var(--texto-2)}
+.op-conta b{font-family:var(--font-sans);font-weight:800;color:var(--texto)}
+/* alternador */
+.op-mod{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--linha)}
+.op-mod .txt{font:600 13px/16px var(--font-sans);color:var(--texto)}
+.op-mod .txt small{display:block;font:400 12px/15px var(--font-sans);color:var(--texto-2)}
+.op-mod .pe{font:800 13px/1 var(--font-sans);color:var(--pe);white-space:nowrap}
+.op-mod .op-seg{grid-column:2 / -1}
+.op-switch{position:relative;width:40px;height:22px;flex:none;border-radius:var(--radius-full);border:1px solid var(--linha-forte);background:var(--fundo-300);cursor:pointer;padding:0}
+.op-switch::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:var(--radius-full);background:var(--texto-3);transition:transform .15s,background .15s}
+.op-switch[aria-checked="true"]{background:var(--acento);border-color:var(--acento)}
+.op-switch[aria-checked="true"]::after{transform:translateX(18px);background:var(--papel)}
+.op-switch:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.op-switch:disabled{opacity:.4;cursor:default}
+.op-acoes-rolar{flex:none;display:flex;flex-direction:column;gap:6px;padding:var(--space-2) var(--space-4) var(--space-3);border-top:1px solid var(--linha)}
+.op-acoes-rolar .linha{display:flex;gap:6px}.op-acoes-rolar .linha>*{flex:1}
+.op-acoes-rolar .op-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.op-acoes-rolar .op-btn svg,.op-tray .op-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.op-btn:disabled{background:var(--fundo-300);color:var(--texto-3);cursor:not-allowed}
+
+/* ---------- Encaixe no app ---------- */
+.op-miolo.cb > * { min-height: 0; }
+.op-lista-atk {
+  list-style: none; margin: 0; padding: 0 26px 0 var(--space-3); height: 100%;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+}
+.op-lista-atk::-webkit-scrollbar { display: none; }
+/* Linhas com respiro interno e a seleção discreta do Inventário. */
+.op-atk { padding: 0 var(--space-3); }
+.op-atk.sel { box-shadow: inset 0 0 0 1px rgba(236, 231, 221, 0.28); }
+.op-atk .info.pe, .op-atk .crit.pe { color: var(--pe); }
+.op-atk > .info { justify-self: center; }
+@media (hover: none) { .op-atk:hover { background: none; } .op-atk.sel:hover { background: var(--fundo-300); } }
+
+/* Detalhes: conta em Special Elite, opções, modificadores, avisos e botões fixos embaixo. */
+.op-detalhes.cb .op-det-topo { display: block; }
+.op-detalhes.cb .op-det-meta { margin-top: 6px; }
+.op-detalhes.cb .op-det-sec h4 { margin-bottom: 6px; }
+.op-detalhes.cb .op-mod:last-child { border-bottom: 0; }
+.op-detalhes.cb .op-seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+.op-detalhes.cb > .op-det-acoes { padding: 0; border-top: 0; }
+.op-acoes-rolar .op-btn, .op-acoes-rolar .op-btn2 { min-height: 38px; }
+.op-custo-par { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--texto-2); }
+.op-custo-par b { color: var(--texto); }
+
+/* ---------- Painel do dice tray: continuações do Combate ---------- */
+.op-dados-painel .op-btn.realce { box-shadow: var(--brilho-acento); animation: op-realce 1.6s ease-in-out infinite; }
+@keyframes op-realce { 50% { box-shadow: 0 0 0 2px rgba(232, 93, 104, 0.35), 0 0 18px rgba(232, 93, 104, 0.55); } }
+.op-rolagem-res .rotulo-total { display: block; margin-top: 2px; font: 700 11px/1.2 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-2); }
+.op-rolagem-res .crit-txt.falha { color: var(--acento-texto); }
+.op-rolagem-res .aviso-rolagem { margin: 0; font: 400 13px/18px var(--font-maquina); color: var(--acento-texto); }
+.op-rolagem-res.dano .t { color: var(--sangue-texto); }
+.op-rolagem-res.cura .t { color: var(--papel); }
+.op-rolagem-res.cura .dd span { background: var(--papel); border-color: var(--papel); color: var(--tinta); }
+@media (prefers-reduced-motion: reduce) { .op-dados-painel .op-btn.realce { animation: none; } .op-switch::after { transition: none; } }
+.op-rolagem-res .crit-txt.ok { color: var(--papel); }
+
+/* Botões de rolar compactos: "Rolar ataque" + "Rolar dano" + "Crítico" numa linha só, para
+   sobrar altura para a ficha técnica e as opções. */
+.op-acoes-rolar { flex-direction: row; align-items: stretch; padding: var(--space-2) var(--space-3); }
+.op-acoes-rolar .linha { display: contents; }
+.op-acoes-rolar > *, .op-acoes-rolar .linha > * { flex: 1 1 0; min-width: 0; }
+.op-acoes-rolar > .op-btn { flex: 1.5 1 0; }
+.op-acoes-rolar .op-btn, .op-acoes-rolar .op-btn2 {
+  min-height: 36px; padding: 0 var(--space-2); font-size: 12px; letter-spacing: 0.06em; white-space: nowrap;
+}
+.op-acoes-rolar .op-btn svg { width: 15px; height: 15px; }
+/* Ficha técnica do Combate um pouco mais baixa. */
+.op-detalhes.cb .op-ficha span { font-size: 15px; }
+/* Botões de continuação no painel do tray: texto numa linha. */
+/* O bloco de botões ocupa a largura toda do painel. */
+.op-detalhes.cb > .op-det-acoes { display: block; }
+.op-detalhes.cb > .op-det-acoes > .op-acoes-rolar { width: 100%; box-sizing: border-box; }
+.op-acoes-rolar .op-btn, .op-acoes-rolar .op-btn2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.04em; }
+
+/* Customizar: passivos aparecem ligados e travados, com "Sempre ativo" no lugar do custo. */
+.op-mod.fixo .op-switch:disabled { opacity: .55; }
+.op-mod.fixo .pe { color: var(--texto-3); font-weight: 600; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+
+/* Lista: colunas de largura fixa e centralizadas (menos o nome), alinhadas entre as linhas. */
+.op-atk { grid-template-columns: minmax(0, 1fr) 112px 76px 60px; }
+.op-atk > .info, .op-atk > .dano, .op-atk > .crit { justify-self: stretch; text-align: center; }
+.op-atk > .info .op-etq-el { display: inline-flex; align-items: center; justify-content: center; }
+.op-acoes-rolar .op-btn svg.cheio { fill: currentColor; stroke: none; width: 18px; height: 18px; }
+
+/* "Rolar:" fixo à esquerda + faixa de botões com rolagem lateral e fade nas pontas
+   (rodapé da arma no Combate e rodapé do dice tray). */
+.op-rolar { display: flex; align-items: center; gap: var(--space-2); }
+.op-rolar > .rotulo { flex: none; font: 700 10px/1 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--texto-3); }
+.op-rolar > .faixa {
+  --fade: 28px;
+  flex: 1 1 auto; min-width: 0; display: flex; gap: 6px;
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.op-rolar > .faixa::-webkit-scrollbar { display: none; }
+.op-rolar > .faixa > button { flex: 1 0 auto; width: auto; min-width: 84px; min-height: 38px; padding: 0 var(--space-3); overflow: visible; white-space: nowrap; }
+.op-rolar > .faixa > .op-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 104px; }
+.op-rolar > .faixa.fade-ini { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade)); mask-image: linear-gradient(to right, transparent, #000 var(--fade)); }
+.op-rolar > .faixa.fade-fim { -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--fade)); mask-image: linear-gradient(to left, transparent, #000 var(--fade)); }
+.op-rolar > .faixa.fade-ini.fade-fim {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+@media (max-width: 760px) { .op-atk { grid-template-columns: minmax(0, 1fr) 80px 58px 48px; column-gap: 4px; } }

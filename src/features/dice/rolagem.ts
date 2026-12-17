@@ -23,9 +23,33 @@ export interface ResumoRolagem {
   /** Soma detalhada (fonte máquina de escrever). */
   soma: string
   motivo?: string | null
-  /** Ex.: "20 natural · sucesso automático", "Crítico x3". */
+  /** Ex.: "20 natural · sucesso", "Crítico x3". */
   selo?: string
+  /** Selo de falha (vermelho) em vez do neutro, ex.: "Falhou · −3 SAN". */
+  seloFalha?: boolean
+  /** Selo de sucesso (claro), ex.: "Passou · sem perda de SAN". */
+  seloOk?: boolean
+  /** Pergunta ao jogador (ex.: "A cura é em você?"): fica fixa junto dos botões, centralizada. */
+  pergunta?: string
   critico?: boolean
+  /** Rótulo sob o total (ex.: "Pontaria", "PV recuperados", "Balístico"). */
+  rotuloTotal?: string
+  /** Penalidades aplicadas (em vermelho), ex.: "−2d20 sem proficiência". */
+  avisos?: string[]
+  /** Notas finais (ex.: "O mestre diz se acertou", DT de resistência do alvo). */
+  notas?: string[]
+}
+
+/** Botão de continuação no painel do dice tray (ex.: "Rolar dano" depois do ataque). */
+export interface AcaoRolagem {
+  rotulo: string
+  /** Botão principal (preenchido). */
+  principal?: boolean
+  /** Destaque extra com brilho (ex.: "Rolar crítico" quando houve ameaça). */
+  realce?: boolean
+  /** Ação que faz outra rolagem: aparece depois de "Rolar:" (ex.: "Dano", "Crítico"). */
+  rolagem?: boolean
+  onClick: () => void
 }
 
 export interface PedidoRolagem {
@@ -35,6 +59,12 @@ export interface PedidoRolagem {
   resolver: (valores: number[]) => ResumoRolagem
   /** Quem pediu (ex.: o atributo da ficha, para destacar o disco). */
   origem?: string
+  /** Aparência do resultado: dano (vermelho) ou cura (claro, total com "+"). */
+  estilo?: 'dano' | 'cura'
+  /** Efeitos da rolagem na ficha (ex.: perder SAN no Custo do Paranormal), uma vez por resultado. */
+  aoResolver?: (resumo: ResumoRolagem) => void
+  /** Botões de continuação mostrados com o resultado, no lugar de "Rolar" de novo. */
+  acoes?: (resumo: ResumoRolagem) => AcaoRolagem[]
 }
 
 interface EstadoRolagem {
@@ -72,7 +102,7 @@ export function pedidoDeTeste(titulo: string, params: ParametrosTeste, nomeGrau?
         dados: r.dados.map((valor, i) => ({ valor, lados: 20, estado: i === r.indice ? 'mantido' : 'descartado' })),
         soma: somaDetalhada(r, nomeGrau),
         motivo: explicarEscolha(r),
-        selo: r.natural20 ? '20 natural · sucesso automático' : undefined,
+        selo: r.natural20 ? '20 natural · sucesso' : undefined,
         critico: r.natural20,
       }
     },

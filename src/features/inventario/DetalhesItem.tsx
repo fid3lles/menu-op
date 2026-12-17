@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import pistola from '@/assets/vazio-pistola.png'
+import medidor from '@/assets/vazio-medidor.png'
 import { DetalhesVazio, PainelDetalhes } from '@/components/PainelDetalhes'
 import {
   ALCANCES,
@@ -40,7 +40,7 @@ export function DetalhesItem({ item, vazio, acoes, acoesFlutuantes }: Props) {
     return (
       <DetalhesVazio
         texto={vazio}
-        figura={<i className="vazio-foto" style={{ '--img': `url("${pistola}")` } as CSSProperties} aria-hidden="true" />}
+        figura={<i className="vazio-foto medidor" style={{ '--img': `url("${medidor}")` } as CSSProperties} aria-hidden="true" />}
       />
     )
 

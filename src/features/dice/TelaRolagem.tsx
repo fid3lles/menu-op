@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Lados } from '@/lib/dano'
 import type { CenaDados } from './cena/CenaDados'
 import type { LadosFisicos } from './cena/poliedros'
-import { useRolagem, type ResumoRolagem } from './rolagem'
+import { useFaixaLateral } from '@/lib/useFaixaLateral'
+import { useRolagem, type AcaoRolagem, type ResumoRolagem } from './rolagem'
 
 const reduzMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -29,6 +30,18 @@ export function TelaRolagem() {
   const aberto = pedido !== null
   const resumo = resultado && resultado.id === pedido?.id ? resultado.resumo : null
   const rolando = !resumo
+  // Prévia com o maior valor de cada dado: reserva desde o início o espaço do título (selo e rótulo)
+  // e da soma detalhada, para o painel não mudar de tamanho quando o resultado chega.
+  const idPrevia = pedido?.id
+  const previa = useMemo(() => {
+    if (!pedido) return null
+    try {
+      return pedido.resolver(pedido.dados.map((l) => l))
+    } catch {
+      return null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idPrevia])
 
   // Baixa a cena 3D com o app ocioso, para a primeira rolagem abrir na hora.
   useEffect(() => {
@@ -85,6 +98,7 @@ export function TelaRolagem() {
       if (!vivo) return
       const valores = pedido.dados.map((l, i) => converter(l, valoresFisicos[i]))
       const r = pedido.resolver(valores)
+      pedido.aoResolver?.(r)
       cena.current?.destacar(
         r.dados.map((d) => d.estado),
         !!r.critico,
@@ -116,6 +130,13 @@ export function TelaRolagem() {
 
   if (!pedido) return null
 
+  // Botões do rodapé: continuação do pedido (Dano, Crítico, Sim/Não…) ou "Rolar de novo".
+  const acoes: (AcaoRolagem & { desativado?: boolean })[] = pedido.acoes
+    ? resumo
+      ? pedido.acoes(resumo)
+      : [{ rotulo: 'Aguarde…', principal: true, rolagem: true, desativado: true, onClick: () => {} }]
+    : [{ rotulo: 'De novo', principal: true, rolagem: true, desativado: rolando, onClick: rolarDeNovo }]
+
   return (
     <div
       className="op-dados-fundo"
@@ -133,55 +154,144 @@ export function TelaRolagem() {
         {rolando && !semTresD && <span className="dica">Toque para pular</span>}
       </div>
 
-      <aside className={`op-dados-painel op-rolagem-res${resumo?.critico ? ' crit' : ''}`}>
-        <button className="op-fechar fechar" aria-label="Fechar" onClick={fechar}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
-        <div className="h">
-          <span>
+      <aside className={`op-dados-painel op-rolagem-res${resumo?.critico ? ' crit' : ''}${pedido.estilo ? ` ${pedido.estilo}` : ''}`}>
+        {/* Topo: nome da ação à esquerda e o X à direita. */}
+        <div className="topo">
+          <div className="titulo">
             <span className="op-rotulo">{pedido.titulo}</span>
-            {resumo?.selo && <span className="crit-txt">{resumo.selo}</span>}
-          </span>
+            <Reserva
+              className={`crit-txt${resumo?.seloFalha ? ' falha' : resumo?.seloOk ? ' ok' : ''}`}
+              atual={resumo?.selo}
+              reserva={previa?.selo}
+            />
+            <Reserva className="rotulo-total" atual={resumo?.rotuloTotal} reserva={previa?.rotuloTotal} />
+          </div>
+          <button className="op-fechar fechar" aria-label="Fechar" onClick={fechar}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Total centralizado logo abaixo do nome da ação. */}
+        <div className="total">
           {resumo ? (
-            <TotalAnimado key={pedido.id} alvo={resumo.total} critico={!!resumo.critico} />
+            <TotalAnimado key={pedido.id} alvo={resumo.total} critico={!!resumo.critico} prefixo={pedido.estilo === 'cura' ? '+' : ''} />
           ) : (
             <span className="t">–</span>
           )}
         </div>
 
-        {resumo ? (
-          <>
-            <div className="dd" aria-label={`Dados: ${resumo.dados.map((d) => d.valor).join(', ')}`}>
-              {resumo.dados.map((d, i) => (
-                <span key={i} className={d.estado === 'mantido' ? 'k' : d.estado === 'descartado' ? 'x' : undefined} title={`d${d.lados}`}>
-                  {d.valor}
-                </span>
+        {/* Miolo: só ele rola quando há muita informação; o topo e os botões ficam no lugar. */}
+        <Corpo>
+          {resumo ? (
+            <>
+              <FaixaDados rotulo={`Dados: ${resumo.dados.map((d) => d.valor).join(', ')}`}>
+                {resumo.dados.map((d, i) => (
+                  <span key={i} className={d.estado === 'mantido' ? 'k' : d.estado === 'descartado' ? 'x' : undefined} title={`d${d.lados}`}>
+                    {d.valor}
+                  </span>
+                ))}
+              </FaixaDados>
+              <Reserva bloco className="op-maquina" atual={resumo.soma} reserva={previa?.soma} />
+              {resumo.avisos?.map((a) => (
+                <p key={a} className="aviso-rolagem">
+                  {a}
+                </p>
               ))}
-            </div>
-            <div className="op-maquina">{resumo.soma}</div>
-            {resumo.motivo && <p className="motivo">{resumo.motivo}</p>}
-          </>
-        ) : (
-          // Enquanto rola, os mesmos blocos ficam reservados (dados vazios, soma e motivo),
-          // para o painel não mudar de tamanho quando o resultado chega.
-          <>
-            <div className="dd esperando" aria-label="Rolando">
-              {pedido.dados.map((l, i) => (
-                <span key={i} title={`d${l}`} />
+              {resumo.motivo && <p className="motivo">{resumo.motivo}</p>}
+              {resumo.notas?.map((n) => (
+                <p key={n} className="motivo">
+                  {n}
+                </p>
               ))}
-            </div>
-            <div className="op-maquina esperando">Rolando {resumoDados(pedido.dados)}…</div>
-          </>
-        )}
+            </>
+          ) : (
+            // Enquanto rola, os mesmos blocos ficam reservados (dados vazios, soma e motivo),
+            // para o painel não mudar de tamanho quando o resultado chega.
+            <>
+              <FaixaDados rotulo="Rolando" esperando>
+                {pedido.dados.map((l, i) => (
+                  <span key={i} title={`d${l}`} />
+                ))}
+              </FaixaDados>
+              <Reserva bloco className="op-maquina esperando" atual={`Rolando ${resumoDados(pedido.dados)}…`} reserva={previa?.soma} />
+            </>
+          )}
+        </Corpo>
 
-        <div className="acoes">
-          <button className="op-btn" onClick={rolarDeNovo} disabled={rolando}>
-            Rolar
-          </button>
-        </div>
+        {resumo?.pergunta && <p className="pergunta">{resumo.pergunta}</p>}
+        <AcoesRolagem acoes={acoes} />
       </aside>
+    </div>
+  )
+}
+
+/** Miolo do painel: rola na vertical quando não cabe, com fade em cima/embaixo do lado que continua. */
+function Corpo({ children }: { children: ReactNode }) {
+  const { faixa, medir, classe } = useFaixaLateral('y')
+  return (
+    <div className={`corpo${classe.replace(/^faixa/, '')}`} ref={faixa} onScroll={medir}>
+      {children}
+    </div>
+  )
+}
+
+/**
+ * Texto que ocupa sempre o maior espaço entre o valor atual e a reserva (a prévia com os dados no
+ * máximo): os dois ficam empilhados na mesma célula e a reserva fica invisível.
+ */
+function Reserva({ atual, reserva, className = '', bloco }: { atual?: string | null; reserva?: string | null; className?: string; bloco?: boolean }) {
+  if (!atual && !reserva) return null
+  const Tag = bloco ? 'div' : 'span'
+  return (
+    <Tag className={`op-reserva ${className}`}>
+      <span>{atual}</span>
+      {reserva && reserva !== atual && (
+        <span className="fantasma" aria-hidden="true">
+          {reserva}
+        </span>
+      )}
+    </Tag>
+  )
+}
+
+/** "Dados:" fixo à esquerda e os dados rolados numa faixa com rolagem lateral e fade nas pontas. */
+function FaixaDados({ rotulo, esperando, children }: { rotulo: string; esperando?: boolean; children: ReactNode }) {
+  const { faixa, medir, classe } = useFaixaLateral()
+  return (
+    <div className="dd-linha op-rolar">
+      <span className="rotulo">Dados:</span>
+      <div className={`dd ${classe}${esperando ? ' esperando' : ''}`} ref={faixa} onScroll={medir} aria-label={rotulo}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Rodapé do painel. Quando os botões fazem outra rolagem, "Rolar:" fica fixo à esquerda e eles
+ * vão numa faixa com rolagem lateral e fade nas pontas (como no rodapé da arma no Combate).
+ */
+function AcoesRolagem({ acoes }: { acoes: (AcaoRolagem & { desativado?: boolean })[] }) {
+  const { faixa, medir, classe } = useFaixaLateral()
+  const rolar = acoes.some((a) => a.rolagem)
+  return (
+    <div className="acoes op-rolar">
+      {rolar && <span className="rotulo">Rolar:</span>}
+      <div className={classe} ref={faixa} onScroll={medir}>
+        {acoes.map((a) => (
+          <button
+            key={a.rotulo}
+            className={`${a.principal ? 'op-btn' : 'op-btn2'}${a.realce ? ' realce' : ''}`}
+            disabled={a.desativado}
+            onClick={a.onClick}
+            aria-label={a.rolagem ? `Rolar ${a.rotulo.toLowerCase()}` : undefined}
+          >
+            {a.rotulo}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -192,7 +302,7 @@ const DURACAO_CONTAGEM = 550
  * Total do resultado: conta rápido de 0 até o valor (desacelerando no fim). Ao terminar ganha a
  * classe `pronto`; no crítico, o CSS acende um brilho que "respira" a partir daí.
  */
-function TotalAnimado({ alvo, critico }: { alvo: number; critico: boolean }) {
+function TotalAnimado({ alvo, critico, prefixo = '' }: { alvo: number; critico: boolean; prefixo?: string }) {
   const [valor, setValor] = useState(() => (reduzMovimento() ? alvo : 0))
   const pronto = valor === alvo
 
@@ -211,6 +321,7 @@ function TotalAnimado({ alvo, critico }: { alvo: number; critico: boolean }) {
 
   return (
     <span className={`t${pronto ? ' pronto' : ''}${critico && pronto ? ' brilho' : ''}`} aria-live="polite" aria-label={String(alvo)}>
+      {prefixo}
       {valor}
     </span>
   )

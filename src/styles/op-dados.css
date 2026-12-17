@@ -67,3 +67,49 @@
   /* Sem movimento: o brilho do crítico fica aceso, parado. */
   .op-dados-painel .t.brilho { animation: none; text-shadow: 0 0 18px rgba(232, 93, 104, 0.85), 0 0 36px rgba(184, 29, 44, 0.6); }
 }
+
+/* Painel: topo (nome da ação | X com o total abaixo), miolo que rola sozinho e rodapé "Rolar:". */
+.op-dados-painel { overflow: hidden; gap: var(--space-2); padding: var(--space-3); }
+.op-dados-painel .topo { flex: none; display: flex; align-items: flex-start; gap: var(--space-2); }
+.op-dados-painel .topo .titulo { flex: 1; min-width: 0; display: grid; gap: 4px; padding-top: 4px; }
+.op-dados-painel .topo .titulo .op-rotulo { line-height: 1.35; overflow-wrap: anywhere; }
+.op-dados-painel .topo .fechar { position: static; flex: none; }
+/* Total centralizado abaixo do nome da ação. */
+.op-dados-painel .total { flex: none; display: flex; justify-content: center; padding: var(--space-3) 0 var(--space-4); }
+.op-dados-painel .total .t { line-height: 1; }
+/* Dados numa linha só, com rolagem lateral e fade nas pontas. */
+.op-dados-painel .dd.faixa {
+  --fade: 24px;
+  flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.op-dados-painel .dd.faixa::-webkit-scrollbar { display: none; }
+.op-dados-painel .dd.faixa > span { flex: none; }
+.op-dados-painel .dd.faixa.fade-ini { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade)); mask-image: linear-gradient(to right, transparent, #000 var(--fade)); }
+.op-dados-painel .dd.faixa.fade-fim { -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--fade)); mask-image: linear-gradient(to left, transparent, #000 var(--fade)); }
+.op-dados-painel .dd.faixa.fade-ini.fade-fim {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+.op-dados-painel .corpo { flex: 1 1 auto; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--space-3); scrollbar-width: none; }
+.op-dados-painel .corpo::-webkit-scrollbar { display: none; }
+.op-dados-painel .acoes { flex: none; margin-top: 0; }
+.op-dados-painel .acoes .op-btn, .op-dados-painel .acoes .op-btn2 { font-size: 12px; letter-spacing: 0.05em; }
+@media (max-width: 700px) { .op-dados-painel .total .t { font-size: 44px; } }
+.op-dados-painel .dd-linha { flex: none; min-width: 0; }
+/* Reserva de espaço: valor atual e prévia (dados no máximo) empilhados; a prévia fica invisível. */
+.op-dados-painel .op-reserva { display: grid; }
+.op-dados-painel .op-reserva > span { grid-area: 1 / 1; min-width: 0; }
+.op-dados-painel .op-reserva > .fantasma { visibility: hidden; }
+/* Total e dados com altura fixa (o "–" e os quadrados vazios ocupam o mesmo que o resultado). */
+.op-dados-painel .total .t { display: block; height: 1em; line-height: 1; }
+.op-dados-painel .dd.faixa { min-height: 36px; }
+.op-dados-painel .pergunta { flex: none; margin: 0; text-align: center; font: 700 14px/19px var(--font-sans); color: #fff; }
+/* Miolo com muito texto: fade em cima e/ou embaixo, só do lado em que ainda há o que rolar. */
+.op-dados-painel .corpo { --fade-v: 28px; }
+.op-dados-painel .corpo.fade-ini { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); }
+.op-dados-painel .corpo.fade-fim { -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); }
+.op-dados-painel .corpo.fade-ini.fade-fim {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+}

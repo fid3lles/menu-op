@@ -137,6 +137,18 @@
       "espacos": 1,
       "descricao": "Necessários para conjurar rituais de Conhecimento.",
       "melhorias": []
+    },
+    {
+      "id": "item-granada-frag",
+      "catalogoId": "explosivo:granada-de-fragmentacao",
+      "grupo": "explosivo",
+      "nome": "Granada de fragmentação",
+      "descricao": "Raio 6 m: 8d6 de perfuração (Reflexos DT Agi metade).",
+      "categoria": 1,
+      "espacos": 1,
+      "melhorias": [],
+      "dano": "8d6",
+      "tipoDano": "Perfuração"
     }
   ],
   "rituais": [
@@ -277,6 +289,29 @@
         "efeito": "Bônus +3."
       },
       "pagina": 125
+    },
+    {
+      "id": "rit-cicatrizacao",
+      "catalogoId": "cicatrizacao",
+      "nome": "Cicatrização",
+      "elemento": "morte",
+      "circulo": 1,
+      "execucao": "Padrão",
+      "alcance": "Toque",
+      "alvoArea": "1 ser",
+      "duracao": "Instantânea",
+      "efeito": "O alvo recupera 3d8+3 PV, mas envelhece 1 ano.",
+      "discente": {
+        "peExtra": 2,
+        "requisito": "2º círculo",
+        "efeito": "Cura 5d8+5 PV."
+      },
+      "verdadeiro": {
+        "peExtra": 9,
+        "requisito": "4º círculo e afinidade com Morte",
+        "efeito": "Alcance curto, alvos: seres escolhidos, cura 7d8+7 PV."
+      },
+      "pagina": 126
     }
   ],
   "trilha": "Graduado",
