@@ -4,6 +4,7 @@ import type { CenaDados } from './cena/CenaDados'
 import type { LadosFisicos } from './cena/poliedros'
 import { useFaixaLateral } from '@/lib/useFaixaLateral'
 import { useRolagem, type AcaoRolagem, type ResumoRolagem } from './rolagem'
+import { toqueFora } from '@/lib/toqueFora'
 
 const reduzMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -140,7 +141,7 @@ export function TelaRolagem() {
   return (
     <div
       className="op-dados-fundo"
-      onPointerDown={(e) => e.target === e.currentTarget && fechar()}
+      {...toqueFora(fechar)}
       role="dialog"
       aria-modal="true"
       aria-label={`Rolagem de ${pedido.titulo}`}
@@ -173,17 +174,16 @@ export function TelaRolagem() {
           </button>
         </div>
 
-        {/* Total centralizado logo abaixo do nome da ação. */}
-        <div className="total">
-          {resumo ? (
-            <TotalAnimado key={pedido.id} alvo={resumo.total} critico={!!resumo.critico} prefixo={pedido.estilo === 'cura' ? '+' : ''} />
-          ) : (
-            <span className="t">–</span>
-          )}
-        </div>
-
-        {/* Miolo: só ele rola quando há muita informação; o topo e os botões ficam no lugar. */}
-        <Corpo>
+        {/* Miolo (total, dados, cálculo e comentários): só ele rola; o topo e os botões ficam no lugar. */}
+        <Corpo key={pedido.id}>
+          {/* Total centralizado no topo do miolo: rola junto com a explicação. */}
+          <div className="total">
+            {resumo ? (
+              <TotalAnimado key={pedido.id} alvo={resumo.total} critico={!!resumo.critico} prefixo={pedido.estilo === 'cura' ? '+' : ''} />
+            ) : (
+              <span className="t">–</span>
+            )}
+          </div>
           {resumo ? (
             <>
               <FaixaDados rotulo={`Dados: ${resumo.dados.map((d) => d.valor).join(', ')}`}>
@@ -220,8 +220,11 @@ export function TelaRolagem() {
           )}
         </Corpo>
 
-        {resumo?.pergunta && <p className="pergunta">{resumo.pergunta}</p>}
-        <AcoesRolagem acoes={acoes} />
+        {/* Rodapé delimitado por uma linha: pergunta (se houver) e botões. */}
+        <div className="rodape">
+          {resumo?.pergunta && <p className="pergunta">{resumo.pergunta}</p>}
+          <AcoesRolagem acoes={acoes} />
+        </div>
       </aside>
     </div>
   )
@@ -230,9 +233,29 @@ export function TelaRolagem() {
 /** Miolo do painel: rola na vertical quando não cabe, com fade em cima/embaixo do lado que continua. */
 function Corpo({ children }: { children: ReactNode }) {
   const { faixa, medir, classe } = useFaixaLateral('y')
+  // Depois que o jogador rola o miolo uma vez, o indicador de "tem mais embaixo" não volta.
+  const [rolou, setRolou] = useState(false)
   return (
-    <div className={`corpo${classe.replace(/^faixa/, '')}`} ref={faixa} onScroll={medir}>
-      {children}
+    // A caixa de fora segura o indicador de "tem mais embaixo", que não rola junto com o texto.
+    <div className={`corpo-caixa${classe.replace(/^faixa/, '')}${rolou ? ' rolou' : ''}`}>
+      <div
+        className={`corpo${classe.replace(/^faixa/, '')}`}
+        ref={faixa}
+        onScroll={(e) => {
+          medir()
+          if (e.currentTarget.scrollTop > 0) setRolou(true)
+        }}
+      >
+        {children}
+      </div>
+      {/* Indicador "tem mais embaixo": pulsa no canto inferior direito enquanto há o que rolar. */}
+      <span className="mais-abaixo" aria-hidden="true">
+        <svg viewBox="-0.5 0 20 20">
+          <g transform="translate(-324 -600)">
+            <path d="M329.277067,616 C328.694576,616 328.221829,616.448 328.221829,617 L328.221829,619 C328.221829,619.552 328.694576,620 329.277067,620 C329.859559,620 330.332305,619.552 330.332305,619 L330.332305,617 C330.332305,616.448 329.859559,616 329.277067,616 L329.277067,616 Z M328.221829,609.343 C328.221829,609.896 328.694576,610.343 329.277067,610.343 C329.859559,610.343 330.332305,609.896 330.332305,609.343 L330.332305,604.207 C330.332305,603.761 331.03826,603.538 331.37066,603.853 L333.215216,605.536 C333.626759,605.926 334.356983,605.926 334.768526,605.536 C335.181124,605.145 335.18429,604.512 334.771692,604.122 L331.04037,600.585 C330.217284,599.805 328.881353,599.805 328.057212,600.585 L327.679437,600.941 L324.316393,604.121 C323.903795,604.512 323.890077,605.146 324.302675,605.536 C324.715273,605.927 325.355803,605.927 325.768401,605.536 L327.458892,603.855 C327.791292,603.54 328.221829,603.763 328.221829,604.209 L328.221829,609.343 Z M342.767231,614.336 L338.632808,616.493 C338.219155,616.765 337.658823,616.712 337.302153,616.374 C336.844179,615.94 336.910659,615.21 337.440389,614.857 L338.698233,614 L329.733985,614 C329.151494,614 328.675582,613.573 328.675582,613.02 C328.675582,612.31 329.3541,612.041 329.726599,612.041 L335.041833,612.033 L335.447044,607.716 C335.783665,606.759 336.734435,606.189 337.778065,606.387 L341.527326,606.719 C342.513974,606.906 342.995162,607.727 342.995162,608.68 L342.995162,613.515 C342.995162,613.844 343.0532,614.149 342.767231,614.336 L342.767231,614.336 Z" />
+          </g>
+        </svg>
+      </span>
     </div>
   )
 }

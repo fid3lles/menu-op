@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { toqueFora } from '@/lib/toqueFora'
 
 interface Props {
   titulo: string
@@ -25,7 +26,7 @@ export function PopupTexto({ titulo, subtitulo, children, onFechar }: Props) {
   }, [onFechar])
 
   return createPortal(
-    <div className="op-confirma-veu" onPointerDown={(e) => e.target === e.currentTarget && onFechar()}>
+    <div className="op-confirma-veu" {...toqueFora(onFechar)}>
       <div className="op-confirma-pop op-texto-pop" role="dialog" aria-modal="true" aria-labelledby="op-texto-titulo">
         <h2 id="op-texto-titulo">{titulo}</h2>
         {subtitulo && <span className="sub">{subtitulo}</span>}

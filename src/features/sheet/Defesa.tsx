@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { CampoNumero } from '@/components/CampoNumero'
 import { periciaDe, type Character, type DefesaFicha } from '@/types/character'
 
 /** Escudo de borda irregular do design system (viewBox 0 0 56 64). */
@@ -6,7 +7,32 @@ const ESCUDO = "<path class=\"borda\" d=\"M28.0 3.2 L31.2 3.5 L33.5 4.6 L36.8 6.
 
 interface Props {
   character: Character
+  /** Modo de edição da ficha: só nele os números da Defesa podem ser alterados. */
+  editando?: boolean
   onMudar: (defesa: DefesaFicha) => void
+}
+
+interface CampoProps {
+  valor: number | undefined
+  placeholder: string
+  rotulo: string
+  grande?: boolean
+  editando?: boolean
+  onMudar: (v: number | undefined) => void
+}
+
+/** Campo `.op-mini` da Defesa: aceita negativo; vazio = sem valor. Fora do modo de edição, só leitura. */
+function CampoMini({ valor, placeholder, rotulo, grande, editando, onMudar }: CampoProps): ReactNode {
+  return (
+    <CampoNumero
+      className={`op-mini${grande ? ' grande' : ''}`}
+      valor={valor}
+      placeholder={placeholder}
+      rotulo={rotulo}
+      readOnly={!editando}
+      onMudar={onMudar}
+    />
+  )
 }
 
 /**
@@ -14,7 +40,7 @@ interface Props {
  * Bloqueio = bônus de Fortitude e Esquiva = Defesa + bônus de Reflexos, ambos só se treinado.
  * Esses dois vêm calculados, mas o jogador pode sobrescrever (homebrew); apagar o campo volta ao cálculo.
  */
-export function Defesa({ character, onMudar }: Props) {
+export function Defesa({ character, editando, onMudar }: Props) {
   const d = character.defesa ?? {}
   const agi = character.atributos.agi
   const total = 10 + agi + (d.equip ?? 0) + (d.outros ?? 0)
@@ -41,9 +67,21 @@ export function Defesa({ character, onMudar }: Props) {
     <section className="op-defesa" aria-label="Defesa">
       <div className="escudo-box">
         <svg className="escudo" viewBox="0 0 56 64" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ESCUDO }} />
-        <output className="total" ref={totalRef} aria-label={`Defesa ${total}`}>
-          {total}
-        </output>
+        {editando ? (
+          // Editar o total ajusta "Outros" para fechar a conta (10 + AGI + Equip. + Outros).
+          <CampoNumero
+            className="total editavel"
+            valor={total}
+            rotulo="Defesa total"
+            digitos={3}
+            obrigatorio
+            onMudar={(v) => v !== undefined && onMudar({ ...d, outros: v - 10 - agi - (d.equip ?? 0) || undefined })}
+          />
+        ) : (
+          <output className="total" ref={totalRef} aria-label={`Defesa ${total}`}>
+            {total}
+          </output>
+        )}
       </div>
       <div className="calc">
         <h3>Defesa</h3>
@@ -52,12 +90,12 @@ export function Defesa({ character, onMudar }: Props) {
             =10+AGI&thinsp;<b>{agi}</b>+
           </span>
           <label>
-            <CampoMini valor={d.equip} placeholder="0" rotulo="Bônus de equipamento" onMudar={mudar('equip')} />
+            <CampoMini valor={d.equip} placeholder="0" rotulo="Bônus de equipamento" editando={editando} onMudar={mudar('equip')} />
             <small>Equip.</small>
           </label>
           <span>+</span>
           <label>
-            <CampoMini valor={d.outros} placeholder="0" rotulo="Outros bônus" onMudar={mudar('outros')} />
+            <CampoMini valor={d.outros} placeholder="0" rotulo="Outros bônus" editando={editando} onMudar={mudar('outros')} />
             <small>Outros</small>
           </label>
         </div>
@@ -69,6 +107,7 @@ export function Defesa({ character, onMudar }: Props) {
             valor={d.bloqueio ?? bloqueioCalc}
             placeholder="–"
             rotulo="Bloqueio"
+            editando={editando}
             onMudar={mudar('bloqueio')}
           />
           <small>Bloqueio</small>
@@ -79,44 +118,12 @@ export function Defesa({ character, onMudar }: Props) {
             valor={d.esquiva ?? esquivaCalc}
             placeholder="–"
             rotulo="Esquiva"
+            editando={editando}
             onMudar={mudar('esquiva')}
           />
           <small>Esquiva</small>
         </label>
       </div>
     </section>
-  )
-}
-
-interface CampoProps {
-  valor: number | undefined
-  placeholder: string
-  rotulo: string
-  grande?: boolean
-  onMudar: (v: number | undefined) => void
-}
-
-/** Campo numérico `.op-mini`: aceita negativo; vazio = sem valor. Normaliza ao sair do campo. */
-function CampoMini({ valor, placeholder, rotulo, grande, onMudar }: CampoProps) {
-  const [rascunho, setRascunho] = useState<string | null>(null)
-
-  return (
-    <input
-      className={`op-mini${grande ? ' grande' : ''}`}
-      inputMode="numeric"
-      enterKeyHint="done"
-      aria-label={rotulo}
-      placeholder={placeholder}
-      value={rascunho ?? (valor === undefined ? '' : String(valor))}
-      onFocus={(e) => e.currentTarget.select()}
-      onChange={(e) => {
-        const t = e.target.value.replace(/[^\d-]/g, '').slice(0, 4)
-        setRascunho(t)
-        if (t === '') onMudar(undefined)
-        else if (/^-?\d+$/.test(t)) onMudar(parseInt(t, 10))
-      }}
-      onBlur={() => setRascunho(null)}
-      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-    />
   )
 }

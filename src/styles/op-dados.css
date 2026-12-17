@@ -113,3 +113,26 @@
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
 }
+/* Rodapé: linha separando o miolo da pergunta e dos botões. */
+.op-dados-painel .rodape { flex: none; display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--linha); }
+/* Caixa do miolo: ocupa o espaço livre; o miolo rola dentro dela. Quando há mais conteúdo embaixo,
+   o ícone de rolar aparece no canto inferior direito, pulsando de leve (SVG Repo, "scroll down"). */
+.op-dados-painel .corpo-caixa { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.op-dados-painel .corpo-caixa > .corpo { flex: 1 1 auto; }
+.op-dados-painel .corpo-caixa > .mais-abaixo {
+  position: absolute; right: 2px; bottom: 6px; width: 24px; height: 24px; pointer-events: none;
+  display: grid; place-items: center; opacity: 0; transition: opacity var(--dur-fast, 150ms) ease;
+}
+.op-dados-painel .corpo-caixa > .mais-abaixo svg { width: 20px; height: 20px; fill: var(--texto-2); filter: drop-shadow(0 0 3px var(--fundo-100)); }
+.op-dados-painel .corpo-caixa.fade-fim > .mais-abaixo { opacity: 1; }
+/* Gesto de "pressionar e arrastar para cima": aparece, afunda (toque), sobe e some; repete. */
+.op-dados-painel .corpo-caixa.fade-fim > .mais-abaixo svg { animation: op-arrastar-cima 1.8s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes op-arrastar-cima {
+  0% { transform: translateY(4px) scale(1); opacity: 0; }
+  15% { transform: translateY(4px) scale(1); opacity: 1; }
+  28% { transform: translateY(4px) scale(.82); opacity: 1; }
+  70% { transform: translateY(-10px) scale(.82); opacity: 1; }
+  85%, 100% { transform: translateY(-12px) scale(.9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .op-dados-painel .corpo-caixa.fade-fim > .mais-abaixo svg { animation: none; } }
+.op-dados-painel .corpo-caixa.rolou > .mais-abaixo { opacity: 0; }

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { toqueFora } from '@/lib/toqueFora'
 
 interface Props {
   titulo: string
@@ -18,7 +19,7 @@ export function PopupConfirma({ titulo, children, confirmar = 'Remover', onConfi
   return createPortal(
     <div
       className="op-confirma-veu"
-      onPointerDown={(e) => e.target === e.currentTarget && onCancelar()}
+      {...toqueFora(onCancelar)}
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return
         e.stopPropagation()

@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react'
+import { CampoNumero } from '@/components/CampoNumero'
 import type { AttributeKey, Attributes } from '@/types/character'
 import { ATRIBUTOS_DISCOS, ATRIBUTOS_FIXO } from './arte'
 
@@ -8,11 +9,14 @@ interface Props {
   valores: Attributes
   /** Atributo sendo rolado (contorno acento). */
   ativo?: AttributeKey | null
+  /** Modo de edição da ficha: o valor de cada disco vira um campo e tocar no disco não rola. */
+  editando?: boolean
   onRolar: (key: AttributeKey) => void
+  onMudar?: (key: AttributeKey, valor: number) => void
 }
 
 /** Diagrama de cinco discos (p. 329, invertido). Toque no disco = rolar o atributo. */
-export function Atributos({ valores, ativo, onRolar }: Props) {
+export function Atributos({ valores, ativo, editando, onRolar, onMudar }: Props) {
   const teclado = (key: AttributeKey) => (e: KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
@@ -34,17 +38,31 @@ export function Atributos({ valores, ativo, onRolar }: Props) {
         return (
           <g
             key={key}
-            className={`at${ativo === key ? ' on' : ''}`}
-            tabIndex={0}
-            role="button"
-            aria-label={`${d.nome} ${valores[key]}, rolar`}
-            onClick={() => onRolar(key)}
-            onKeyDown={teclado(key)}
+            className={`at${ativo === key ? ' on' : ''}${editando ? ' editando' : ''}`}
+            tabIndex={editando ? -1 : 0}
+            role={editando ? undefined : 'button'}
+            aria-label={editando ? undefined : `${d.nome} ${valores[key]}, rolar`}
+            onClick={() => !editando && onRolar(key)}
+            onKeyDown={editando ? undefined : teclado(key)}
           >
             <path className="disco" d={d.d} />
-            <text className="val" x={d.x} y={d.yVal}>
-              {valores[key]}
-            </text>
+            {editando ? (
+              <foreignObject x={d.x - 20} y={d.yVal - 15} width={40} height={27}>
+                <CampoNumero
+                  className="op-campo-atr"
+                  valor={valores[key]}
+                  rotulo={d.nome}
+                  negativo={false}
+                  digitos={2}
+                  obrigatorio
+                  onMudar={(v) => v !== undefined && onMudar?.(key, v)}
+                />
+              </foreignObject>
+            ) : (
+              <text className="val" x={d.x} y={d.yVal}>
+                {valores[key]}
+              </text>
+            )}
             <text className="nome" x={d.x} y={d.yNome}>
               {d.nome}
             </text>

@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react'
 import { BarraDePincel } from '@/components/BarraDePincel'
+import { CampoNumero } from '@/components/CampoNumero'
 import { ATRIBUTOS, PERICIAS, type PericiaId } from '@/data/pericias'
 import { periciaDe, type Character } from '@/types/character'
 import { useBarraDePincel } from '@/lib/useBarraDePincel'
@@ -7,7 +8,11 @@ import { D20 } from './arte'
 
 interface Props {
   character: Character
+  /** Modo de edição da ficha: o bônus total de cada perícia vira um campo. */
+  editando?: boolean
   onRolar: (id: PericiaId) => void
+  /** Novo bônus total (treinamento + bônus); quem chama guarda a diferença como bônus fixo. */
+  onMudar?: (id: PericiaId, total: number) => void
 }
 
 const formatarBonus = (v: number) => (v > 0 ? `+${v}` : `${v}`)
@@ -20,7 +25,7 @@ function reiniciarClasse(el: Element, classe: string) {
 }
 
 /** Lista rolável das 28 perícias com bônus total e botão de d20. Só a lista rola. */
-export function Pericias({ character, onRolar }: Props) {
+export function Pericias({ character, editando, onRolar, onMudar }: Props) {
   const barra = useBarraDePincel()
 
   function clicar(e: MouseEvent<HTMLButtonElement>, id: PericiaId) {
@@ -58,7 +63,18 @@ export function Pericias({ character, onRolar }: Props) {
                   )}
                 </span>
                 <span className="atr">{ATRIBUTOS[def.atributo].sigla}</span>
-                <span className="bonus">{formatarBonus(grau + bonus)}</span>
+                {editando ? (
+                  <CampoNumero
+                    className="bonus editavel"
+                    valor={grau + bonus}
+                    rotulo={`Bônus de ${def.nome}`}
+                    digitos={3}
+                    obrigatorio
+                    onMudar={(v) => v !== undefined && onMudar?.(def.id, v)}
+                  />
+                ) : (
+                  <span className="bonus">{formatarBonus(grau + bonus)}</span>
+                )}
                 <button
                   className="op-dado"
                   aria-label={`Rolar ${def.nome}`}

@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { toqueFora } from '@/lib/toqueFora'
 
 interface Props {
   rotulo: string
@@ -17,7 +18,7 @@ export function Folha({ rotulo, className = '', onFechar, children }: Props) {
   }, [onFechar])
 
   return (
-    <div className="op-folha-fundo" onPointerDown={(e) => e.target === e.currentTarget && onFechar()}>
+    <div className="op-folha-fundo" {...toqueFora(onFechar)}>
       <div className={`op-folha ${className}`} role="dialog" aria-modal="true" aria-label={rotulo}>
         <button className="fechar" aria-label="Fechar" onClick={onFechar}>
           ×

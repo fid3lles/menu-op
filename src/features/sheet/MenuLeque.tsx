@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { SECOES_MENU, type SecaoMenu } from '@/data/secoesMenu'
+import { toqueFora } from '@/lib/toqueFora'
 
 interface Props {
   onEscolher: (secao: SecaoMenu) => void
@@ -31,7 +32,7 @@ export function MenuLeque({ onEscolher, atual }: Props) {
 
   return (
     <div className={`op-leque${aberto ? ' aberto' : ''}`}>
-      <div className="veu" onPointerDown={() => setAberto(false)} />
+      <div className="veu" {...toqueFora(() => setAberto(false))} />
       <nav className="opcoes" aria-label="Seções da ficha" aria-hidden={!aberto}>
         {opcoes.map((s, i) => (
           <button
