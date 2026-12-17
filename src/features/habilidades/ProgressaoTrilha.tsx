@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { PopupTexto } from '@/components/PopupTexto'
 import { CLASSES, type Classe, type Trilha } from '@/data/catalogoHabilidades'
 import { NEX_TRILHA } from './regras'
 
@@ -18,7 +19,7 @@ const SETA = (
 /** Quanto cada toque nas setas rola (uma etapa + o espaço). */
 const PASSO = 248
 
-/** Faixa com rolagem lateral e as setas ◀ ▶ nas bordas (desligam no fim). */
+/** Faixa com rolagem lateral, as setas ◀ ▶ nas bordas e o fade nas pontas. */
 function useFaixa() {
   const faixa = useRef<HTMLDivElement>(null)
   const [limites, setLimites] = useState({ ini: true, fim: true })
@@ -44,7 +45,9 @@ function useFaixa() {
       </button>
     </>
   )
-  return { faixa, medir, setas }
+  // Fade nas pontas, só do lado em que ainda há o que rolar.
+  const classeFaixa = `op-faixa-tempo${limites.ini ? '' : ' fade-ini'}${limites.fim ? '' : ' fade-fim'}`
+  return { faixa, medir, setas, classeFaixa }
 }
 
 /**
@@ -76,7 +79,7 @@ export function ProgressaoTrilha({ classe, trilha, nex, onEscolherTrilha, onEsco
 }
 
 function EscolhaTrilha({ classe, nex, onEscolher }: { classe: Classe; nex: number; onEscolher: (t: Trilha) => void }) {
-  const { faixa, medir, setas } = useFaixa()
+  const { faixa, medir, setas, classeFaixa } = useFaixa()
   const consulta = nex < NEX_TRILHA
   return (
     <section className="op-prog" aria-label="Trilhas">
@@ -92,7 +95,7 @@ function EscolhaTrilha({ classe, nex, onEscolher }: { classe: Classe; nex: numbe
         )}
       </p>
       {setas}
-      <div className="op-faixa-tempo" ref={faixa} onScroll={medir}>
+      <div className={classeFaixa} ref={faixa} onScroll={medir}>
         <div className="op-trilhas">
           {classe.trilhas.map((t) => (
             <div key={t.nome} className={`op-trilha${consulta ? ' consulta' : ''}`}>
@@ -119,9 +122,11 @@ function EscolhaTrilha({ classe, nex, onEscolher }: { classe: Classe; nex: numbe
 }
 
 function LinhaDoTempo({ trilha, nex }: { trilha: Trilha; nex: number }) {
-  const { faixa, medir, setas } = useFaixa()
+  const { faixa, medir, setas, classeFaixa } = useFaixa()
   const trilho = useRef<HTMLDivElement>(null)
-  const [abertas, setAbertas] = useState<number[]>([])
+  /** Poder com a descrição aberta no popup "Expandir descrição". */
+  const [lendo, setLendo] = useState<number | null>(null)
+  const fecharLeitura = useCallback(() => setLendo(null), [])
   const [linha, setLinha] = useState<{ esq: number; larg: number; px: number }>({ esq: 0, larg: 0, px: 0 })
   const [preenchido, setPreenchido] = useState(0)
 
@@ -168,33 +173,85 @@ function LinhaDoTempo({ trilha, nex }: { trilha: Trilha; nex: number }) {
   return (
     <section className="op-prog" aria-label={`Progressão da trilha ${trilha.nome}`}>
       {setas}
-      <div className="op-faixa-tempo" ref={faixa} onScroll={medir}>
+      <div className={classeFaixa} ref={faixa} onScroll={medir}>
         <div className="op-trilho-tempo" ref={trilho}>
           <span className="linha" style={{ left: linha.esq, right: 'auto', width: linha.larg }} aria-hidden="true">
             <i style={{ '--p': `${preenchido}px` } as CSSProperties} />
           </span>
+          {/* Depois do NEX 99% a linha segue, some aos poucos e termina na caveira. */}
+          <span className="cauda" style={{ left: linha.esq + linha.larg }} aria-hidden="true" />
+          <span className="caveira" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <path d="M16 1c-7.5 0-15 3.75-15 9.375 0 3.75 2.813 5.625 2.813 9.375 0 2.813-0.937 2.813-0.937 4.688 0 0.937 3.001 2 5.625 2.813v3.75h15.001v-3.75c0 0 5.66-1.747 5.625-2.813-0.058-1.747-0.937-1.875-0.937-4.688 0-1.875 2.852-5.714 2.813-9.375-0.002-5.625-7.501-9.375-15.001-9.375zM10.374 12.249c2.071 0 3.75 1.679 3.75 3.75s-1.679 3.75-3.75 3.75-3.75-1.679-3.75-3.75c0-2.071 1.679-3.75 3.75-3.75zM21.625 12.249c2.071 0 3.75 1.679 3.75 3.75s-1.679 3.75-3.75 3.75-3.75-1.679-3.75-3.75c0-2.071 1.679-3.75 3.75-3.75zM16 18.812c0.937 0 2.813 3.75 2.813 4.688 0 1.875 0 1.875-0.937 1.875h-3.75c-0.937 0-0.937 0-0.937-1.875-0.001-0.938 1.874-4.688 2.812-4.688z" />
+            </svg>
+          </span>
           {trilha.poderes.map((p, i) => {
             const estado = i <= ix ? 'aprendido' : i === ix + 1 ? 'proximo' : 'bloqueado'
             const rotulo = estado === 'aprendido' ? 'Aprendido' : estado === 'proximo' ? `Próximo · faltam ${p.nex - nex}%` : 'Bloqueado'
-            const aberta = abertas.includes(i)
             return (
-              <button
+              <Etapa
                 key={p.nex}
-                className={`op-etapa ${estado}${aberta ? ' aberta' : ''}`}
-                aria-expanded={aberta}
-                aria-label={`${p.nome}, NEX ${p.nex}%, ${rotulo}`}
-                onClick={() => setAbertas((a) => (a.includes(i) ? a.filter((x) => x !== i) : [...a, i]))}
-              >
-                <span className="marco" aria-hidden="true" />
-                <span className="nex">NEX {p.nex}%</span>
-                <span className="estado">{rotulo}</span>
-                <h4>{p.nome}</h4>
-                <p>{p.efeito}</p>
-              </button>
+                nex={p.nex}
+                nome={p.nome}
+                efeito={p.efeito}
+                estado={estado}
+                rotulo={rotulo}
+                onExpandir={() => setLendo(i)}
+              />
             )
           })}
         </div>
       </div>
+      {lendo != null && (
+        <PopupTexto
+          titulo={trilha.poderes[lendo].nome}
+          subtitulo={`${trilha.nome} · NEX ${trilha.poderes[lendo].nex}%`}
+          onFechar={fecharLeitura}
+        >
+          {trilha.poderes[lendo].efeito}
+        </PopupTexto>
+      )}
     </section>
+  )
+}
+
+interface PropsEtapa {
+  nex: number
+  nome: string
+  efeito: string
+  estado: 'aprendido' | 'proximo' | 'bloqueado'
+  rotulo: string
+  onExpandir: () => void
+}
+
+/**
+ * Card de um poder na linha do tempo. Se a descrição não cabe na altura do card, ela é cortada
+ * com um fade e aparece "Expandir descrição", que abre o texto inteiro num popup.
+ */
+function Etapa({ nex, nome, efeito, estado, rotulo, onExpandir }: PropsEtapa) {
+  const texto = useRef<HTMLParagraphElement>(null)
+  const [corta, setCorta] = useState(false)
+  useLayoutEffect(() => {
+    const el = texto.current
+    if (!el) return
+    const medir = () => setCorta(el.scrollHeight > el.clientHeight + 1)
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [efeito])
+  return (
+    <div className={`op-etapa ${estado}${corta ? ' corta' : ''}`} role="group" aria-label={`${nome}, NEX ${nex}%, ${rotulo}`}>
+      <span className="marco" aria-hidden="true" />
+      <span className="nex">NEX {nex}%</span>
+      <span className="estado">{rotulo}</span>
+      <h4>{nome}</h4>
+      <p ref={texto}>{efeito}</p>
+      {corta && (
+        <button className="op-link expandir" onClick={onExpandir}>
+          Expandir descrição
+        </button>
+      )}
+    </div>
   )
 }

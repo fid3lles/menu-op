@@ -122,6 +122,11 @@
 .op-tela > footer.op-recursos .op-barra { column-gap: 6px; }
 .op-tela > footer.op-recursos .op-barra .valor { white-space: nowrap; min-width: 0; text-align: left; }
 .op-tela > footer.op-recursos .op-barra .trilho { min-width: 24px; }
+/* A barra de PV com a mesma altura das de SAN e PE (o design system a deixava mais alta). */
+.op-tela > footer.op-recursos .op-barra.pv .trilho { height: 14px; }
+/* Sigla e número do PV no mesmo tamanho dos de SAN e PE. */
+.op-tela > footer.op-recursos .op-barra.pv .sigla { font-size: 15px; }
+.op-tela > footer.op-recursos .op-barra.pv .valor { font-size: 20px; }
 
 /* ── Atributos (diagrama em SVG) ── */
 .col-atr .tinta-papel { fill: var(--papel); }

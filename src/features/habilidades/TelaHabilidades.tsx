@@ -178,13 +178,18 @@ export function TelaHabilidades({ character }: Props) {
                 {comTrilha && (
                   <>
                     Trilha <b>{trilha.nome}</b>
-                    <button className="op-link trocar" onClick={() => setTrocandoTrilha(true)}>
-                      Trocar
+                    <button className="op-trocar-trilha" title="Trocar trilha" aria-label="Trocar trilha" onClick={() => setTrocandoTrilha(true)}>
+                      {/* Ícone "refresh" do 16pxls, de Paul Mackenzie (CC BY-SA 4.0). */}
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path
+                          fillRule="evenodd"
+                          d="M7 12v-2l-4 3 4 3v-2h2.997A6.006 6.006 0 0 0 16 8h-2a4 4 0 0 1-3.996 4H7zM9 2H6.003A6.006 6.006 0 0 0 0 8h2a4 4 0 0 1 3.996-4H9v2l4-3-4-3v2z"
+                        />
+                      </svg>
                     </button>
-                    {' · '}
                   </>
                 )}
-                NEX atual <b>{nex}%</b>
+                {/* O NEX atual já aparece no cabeçalho da ficha. */}
               </>
             )}
           </span>

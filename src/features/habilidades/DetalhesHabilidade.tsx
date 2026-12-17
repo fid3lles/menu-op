@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { DetalhesVazio, PainelDetalhes } from '@/components/PainelDetalhes'
 import { ELEMENTOS_RITUAL, simboloDe } from '@/data/rituais'
+import simboloHabilidades from '@/assets/habilidades/simbolo-habilidades.png'
 import type { HabilidadeFicha } from '@/types/habilidades'
 import { SeloFonte } from './LinhaHabilidade'
 import { custoAtual, fonteDetalhada } from './regras'
@@ -15,9 +16,6 @@ interface Props {
   /** Prévia do catálogo: sem "NEX em que ganhou" nem o aviso de automática. */
   previa?: boolean
 }
-
-/** Estrela de quatro pontas do estado vazio. */
-const ICONE_VAZIO = '<path d="M12 2.5l2.2 7.3 7.3 2.2-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2Z"/>'
 
 function Celula({ rotulo, valor, className, inteira, nada = '—' }: { rotulo: string; valor?: string; className?: string; inteira?: boolean; nada?: string }) {
   return (
@@ -34,7 +32,8 @@ function Celula({ rotulo, valor, className, inteira, nada = '—' }: { rotulo: s
  * Poderes paranormais ganham a marca-d'água jateada do elemento, como nos Rituais.
  */
 export function DetalhesHabilidade({ habilidade: h, nex, vazio, acoes, previa }: Props) {
-  if (!h) return <DetalhesVazio className="rit hab" icone={ICONE_VAZIO} texto={vazio} />
+  // Estado vazio (lista e prévia do catálogo): o símbolo das habilidades, apagado.
+  if (!h) return <DetalhesVazio className="rit hab" imagem={simboloHabilidades} texto={vazio} />
 
   const custo = custoAtual(h, nex)
   // Linha atual da escala: a última já alcançada.

@@ -4,7 +4,7 @@
   "jogador": "Exemplo",
   "classe": "Ocultista",
   "origem": "Acadêmico",
-  "nex": 35,
+  "nex": 15,
   "deslocamento": 9,
   "atributos": {
     "agi": 1,
@@ -298,7 +298,7 @@
       "fonte": "paranormal",
       "subtitulo": "Transcender",
       "elemento": "conhecimento",
-      "nexGanho": 30,
+      "nexGanho": 15,
       "efeito": "+5 em Percepção e enxerga no escuro.",
       "pagina": 115,
       "afinidade": "Ignora camuflagem."

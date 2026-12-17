@@ -92,7 +92,17 @@
 .op-miolo.hab > .painel-prog { flex: 1; min-height: 0; display: flex; }
 .op-miolo.hab > .painel-prog > .op-prog { flex: 1; }
 .op-abas .extra { display: inline-flex; align-items: baseline; gap: 4px; }
-.op-abas .extra .trocar { margin: 0 2px 0 6px; font-size: 11px; }
+.op-abas .extra { align-items: center; }
+/* Botão retangular de trocar de trilha, ao lado do nome dela. */
+.op-trocar-trilha {
+  display: inline-grid; place-items: center; width: 32px; height: 24px; margin: 0 6px 0 8px; padding: 0;
+  background: var(--fundo-200); border: 1px solid var(--linha-forte); border-radius: var(--radius-sm);
+  color: var(--texto-2); cursor: pointer; transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+.op-trocar-trilha svg { width: 13px; height: 13px; fill: currentColor; }
+@media (hover: hover) { .op-trocar-trilha:hover { color: var(--papel); border-color: var(--texto-2); } }
+.op-trocar-trilha:active { background: var(--fundo-300); }
+.op-trocar-trilha:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
 
 /* Lista: só ela rola, com a barra de pincel. */
 .op-hab-lista {
@@ -157,3 +167,93 @@
 /* Cartões de trilha cabem na altura do miolo, com o botão numa linha. */
 .op-trilha li { padding: 3px 0; }
 .op-trilha .op-btn2 { min-height: 32px; white-space: nowrap; font-size: 12px; padding: 0 10px; }
+
+/* Faixa da Progressão: fade nas pontas com mais etapas/trilhas para rolar (como nos chips). */
+.op-faixa-tempo { --fade: 44px; }
+.op-faixa-tempo.fade-ini {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+}
+.op-faixa-tempo.fade-fim {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--fade));
+  mask-image: linear-gradient(to left, transparent, #000 var(--fade));
+}
+.op-faixa-tempo.fade-ini.fade-fim {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+
+/* Card da etapa: a descrição ocupa o espaço que sobra; se não couber, corta com fade e mostra
+   "Expandir descrição" (abre o texto inteiro num popup). */
+.op-etapa { cursor: default; min-height: 0; }
+.op-etapa p { display: block; flex: 1 1 auto; min-height: 0; overflow: hidden; -webkit-line-clamp: unset; }
+.op-etapa.corta p {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+}
+.op-etapa .expandir { flex: none; align-self: flex-start; font-size: 12px; padding: 2px 0; }
+.op-etapa.bloqueado .expandir { opacity: 1; }
+
+/* Popup com o texto inteiro de um poder. */
+.op-texto-pop { width: min(460px, 100%); max-height: calc(100% - 8px); display: flex; flex-direction: column; border-color: var(--linha-forte); }
+.op-texto-pop h2 { color: var(--texto); margin-bottom: 4px; }
+.op-texto-pop .sub { font: 700 10px/1.2 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-3); }
+.op-texto-pop .texto {
+  margin-top: var(--space-3); flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  font: 400 14px/21px var(--font-sans); color: var(--texto); white-space: pre-line;
+}
+
+/* Coluna da fonte/elemento com largura fixa (cabe "CONHECIMENTO"): os selos ficam centralizados
+   e alinhados entre as linhas, em vez de seguirem a largura de cada um. */
+.op-hab { grid-template-columns: minmax(0, 1fr) 112px 52px; }
+.op-hab > .op-fonte { justify-self: center; }
+
+/* ---------- Dourado da progressão ---------- */
+/* Um só dourado (o mesmo do PE) para o que já foi aprendido e para a luz do próximo poder. */
+.op-prog { --ouro: var(--pe); --ouro-brilho: rgba(232, 184, 74, 0.45); }
+
+/* Aprendido: card, selo, marcador, NEX e o trecho preenchido da linha em dourado. */
+.op-etapa.aprendido { border-color: var(--ouro); }
+.op-etapa.aprendido .marco { border-color: var(--ouro); background: var(--ouro); box-shadow: 0 0 0 4px rgba(232, 184, 74, 0.14); }
+.op-etapa.aprendido .nex { color: var(--ouro); }
+.op-etapa.aprendido .estado { background: var(--ouro); border-color: var(--ouro); color: var(--tinta); }
+.op-prog .op-trilho-tempo .linha i { background: var(--ouro); box-shadow: 0 0 8px var(--ouro-brilho); }
+
+/* Próximo: uma linha luminosa dourada percorre a borda do card sem parar. */
+@property --op-volta { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.op-etapa.proximo { border-color: rgba(232, 184, 74, 0.35); }
+.op-etapa.proximo::before {
+  content: ''; position: absolute; inset: -1.5px; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--op-volta), transparent 0deg, transparent 250deg,
+    rgba(232, 184, 74, 0.25) 290deg, var(--ouro) 340deg, #fff4d6 352deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 3px var(--ouro)) drop-shadow(0 0 7px var(--ouro-brilho));
+  animation: op-volta 3.2s linear infinite;
+}
+@keyframes op-volta { to { --op-volta: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  /* Sem movimento: a borda fica acesa em dourado, parada. */
+  .op-etapa.proximo::before { animation: none; background: var(--ouro); opacity: 0.6; }
+}
+
+/* Aba ativa como a orelha de uma pasta: pincel em cima e nas laterais, base reta apoiada na linha
+   de baixo, como se o painel abaixo fosse a página do arquivo. */
+.op-aba[aria-selected="true"] {
+  margin-bottom: -1px;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M3 4 L18 2 L40 3.5 L71 1.5 L102 3 L140 1 L177 2.5 L210 1.2 L248 3 L290 1.5 L322 2.8 L356 1 L384 2.5 L396 1.5 L398.5 6 L397 11 L399.5 16 L398 22 L400 28 L400 32 L0 32 L0 28 L1.5 24 L3 19 L0.8 13 L2.6 8 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M3 4 L18 2 L40 3.5 L71 1.5 L102 3 L140 1 L177 2.5 L210 1.2 L248 3 L290 1.5 L322 2.8 L356 1 L384 2.5 L396 1.5 L398.5 6 L397 11 L399.5 16 L398 22 L400 28 L400 32 L0 32 L0 28 L1.5 24 L3 19 L0.8 13 L2.6 8 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+
+/* Cauda da linha do tempo: depois do NEX 99% a linha continua, some num fade e termina numa
+   caveira alinhada à borda direita do último card (sem rolagem extra para vê-la). */
+.op-trilho-tempo .cauda {
+  position: absolute; top: 30px; right: calc(var(--space-4) + 30px); height: 4px; pointer-events: none;
+  background: linear-gradient(to right, var(--fundo-300), rgba(38, 38, 42, 0) 92%);
+}
+.op-trilho-tempo .caveira {
+  position: absolute; top: 18px; right: var(--space-4); width: 28px; height: 28px; display: grid; place-items: center;
+  color: var(--texto-3); opacity: 0.55; pointer-events: none;
+}
+.op-trilho-tempo .caveira svg { width: 22px; height: 22px; fill: currentColor; }
