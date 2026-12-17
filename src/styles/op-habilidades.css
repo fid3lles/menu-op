@@ -257,3 +257,8 @@
   color: var(--texto-3); opacity: 0.55; pointer-events: none;
 }
 .op-trilho-tempo .caveira svg { width: 22px; height: 22px; fill: currentColor; }
+
+/* Respiro entre os rótulos "NEX X%" e o topo do painel: tudo desce 10px (linha, cauda e caveira juntas). */
+.op-trilho-tempo { padding-top: 60px; }
+.op-trilho-tempo .linha, .op-trilho-tempo .cauda { top: 40px; }
+.op-trilho-tempo .caveira { top: 28px; }
