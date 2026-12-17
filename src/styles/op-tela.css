@@ -155,13 +155,7 @@
   padding: var(--space-4); display: grid; gap: var(--space-3);
   animation: op-subir 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.op-folha .fechar {
-  position: absolute; top: 0; right: 0; width: var(--toque); height: var(--toque);
-  display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--texto-2); cursor: pointer;
-  font: 400 26px/1 var(--font-sans);
-}
-.op-folha .fechar:hover { color: var(--texto); }
-.op-folha .fechar:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+.op-folha .fechar { position: absolute; top: var(--space-3); right: var(--space-3); }
 @keyframes op-aparecer { from { opacity: 0; } }
 @keyframes op-subir { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) {
@@ -205,7 +199,7 @@
 .op-ajuste .max input { width: 96px; text-align: center; }
 
 /* Menu da ficha */
-.op-menu-ficha .titulo { font: 700 20px/1.2 var(--font-display); letter-spacing: 0.04em; padding-right: var(--toque); }
+.op-menu-ficha .titulo { font: 700 20px/1.2 var(--font-display); letter-spacing: 0.04em; padding-right: 52px; min-height: 40px; display: flex; align-items: center; }
 .op-menu-ficha .op-btn-sec { font-size: 15px; text-align: left; }
 .op-menu-ficha .aviso { font: 400 14px/20px var(--font-sans); color: var(--texto-2); margin: 0; }
 
@@ -259,3 +253,16 @@
   width: 100%; padding: 0; box-sizing: border-box; text-align: center; color: var(--texto);
   font: inherit; font-weight: 700; font-variant-numeric: tabular-nums;
 }
+
+/* Apagar ficha: campo para digitar o nome do personagem e confirmar desabilitado até bater. */
+.op-confirma-pop .op-confirma-nome { width: 100%; box-sizing: border-box; margin-top: var(--space-3); padding: 0 var(--space-3); font: 500 15px/1 var(--font-sans); }
+.op-confirma-pop .op-btn2:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Créditos e agradecimentos (popup de texto do menu Opções). */
+.op-creditos { display: grid; gap: var(--space-4); }
+.op-creditos h3 { margin: 0 0 4px; font: 700 11px/1.2 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--texto-3); }
+.op-creditos p { margin: 0; font: 400 14px/20px var(--font-sans); color: var(--texto); }
+/* Nomes em dourado (o mesmo dourado do PE), direitos reservados em destaque e a citação final. */
+.op-creditos .nome { color: var(--pe); font-weight: 700; }
+.op-creditos .destaque { margin-top: var(--space-2); padding: var(--space-2) var(--space-3); border-left: 2px solid var(--pe); background: rgba(232, 184, 74, 0.08); font-weight: 600; }
+.op-creditos .citacao { margin-top: var(--space-3); text-align: center; font: italic 500 15px/22px var(--font-sans); color: var(--texto-2); }

@@ -30,6 +30,8 @@ import { TelaRituais } from '@/features/rituais/TelaRituais'
 
 interface Props {
   character: Character
+  /** "Voltar para o menu" (Opções): mostra a tela inicial sem apagar a ficha. */
+  onVoltarMenu: () => void
 }
 
 /** Partes da ficha que o modo de edição altera. */
@@ -40,7 +42,7 @@ const rascunhoDe = (c: Character): Rascunho => ({ atributos: c.atributos, defesa
  * TelaPrincipal — a ficha do agente com o celular deitado:
  * cabeçalho (nome, classe, origem, NEX, deslocamento), Atributos + Defesa · Retrato · Perícias e rodapé de Recursos.
  */
-export function SheetScreen({ character }: Props) {
+export function SheetScreen({ character, onVoltarMenu }: Props) {
   const updateCharacter = useCharacterStore((s) => s.updateCharacter)
   /** Atributo da rolagem aberta no dice tray (destaca o disco). */
   const atributoRolando = useRolagem((s) => s.pedido?.origem) as AttributeKey | undefined
@@ -235,7 +237,7 @@ export function SheetScreen({ character }: Props) {
           onFechar={fecharAjuste}
         />
       )}
-      {menu && <MenuFichaFolha character={character} onFechar={fecharMenu} />}
+      {menu && <MenuFichaFolha character={character} onFechar={fecharMenu} onVoltarMenu={onVoltarMenu} />}
       {secao && <SecaoFolha secao={secao} onFechar={fecharSecao} />}
     </div>
   )

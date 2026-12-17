@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { toqueFora } from '@/lib/toqueFora'
+import { useFaixaLateral } from '@/lib/useFaixaLateral'
 
 interface Props {
   titulo: string
@@ -8,6 +9,19 @@ interface Props {
   subtitulo?: string
   children: ReactNode
   onFechar: () => void
+}
+
+/** Área de texto com borda e fade em cima/embaixo, só do lado em que ainda há texto escondido. */
+function TextoRolavel({ children }: { children: ReactNode }) {
+  const { faixa, medir, classe } = useFaixaLateral('y')
+  return (
+    // A borda fica na caixa de fora; o fade fica só no texto de dentro, para não apagar a borda.
+    <div className="texto">
+      <div className={`rolagem${classe.replace(/^faixa/, '')}`} ref={faixa} onScroll={medir}>
+        {children}
+      </div>
+    </div>
+  )
 }
 
 /**
@@ -30,7 +44,7 @@ export function PopupTexto({ titulo, subtitulo, children, onFechar }: Props) {
       <div className="op-confirma-pop op-texto-pop" role="dialog" aria-modal="true" aria-labelledby="op-texto-titulo">
         <h2 id="op-texto-titulo">{titulo}</h2>
         {subtitulo && <span className="sub">{subtitulo}</span>}
-        <div className="texto">{children}</div>
+        <TextoRolavel>{children}</TextoRolavel>
         <div className="botoes">
           <button className="op-btn2" onClick={onFechar}>
             Fechar

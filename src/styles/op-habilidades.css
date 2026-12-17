@@ -195,7 +195,7 @@
 .op-etapa.bloqueado .expandir { opacity: 1; }
 
 /* Popup com o texto inteiro de um poder. */
-.op-texto-pop { width: min(460px, 100%); max-height: calc(100% - 8px); display: flex; flex-direction: column; border-color: var(--linha-forte); }
+.op-texto-pop { width: min(460px, 100%); max-height: calc(100dvh - 2 * var(--space-4) - 8px); display: flex; flex-direction: column; border-color: var(--linha-forte); }
 .op-texto-pop h2 { color: var(--texto); margin-bottom: 4px; }
 .op-texto-pop .sub { font: 700 10px/1.2 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-3); }
 .op-texto-pop .texto {
@@ -262,3 +262,14 @@
 .op-trilho-tempo { padding-top: 60px; }
 .op-trilho-tempo .linha, .op-trilho-tempo .cauda { top: 40px; }
 .op-trilho-tempo .caveira { top: 28px; }
+
+/* Popup de texto: área de rolagem delimitada por uma borda, com fade nas pontas quando há mais texto.
+   A borda fica na caixa (.texto); quem rola e recebe o fade é o miolo (.rolagem). */
+.op-texto-pop .texto { overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--linha); }
+.op-texto-pop .texto > .rolagem { --fade-v: 28px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-3); }
+.op-texto-pop .rolagem.fade-ini { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); }
+.op-texto-pop .rolagem.fade-fim { -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); }
+.op-texto-pop .rolagem.fade-ini.fade-fim {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+}

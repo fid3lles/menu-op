@@ -3,6 +3,7 @@ import { RECURSOS } from '@/data/recursos'
 import type { SecaoMenu } from '@/data/secoesMenu'
 import type { Recurso, RecursoKey } from '@/types/character'
 import { MenuLeque } from './MenuLeque'
+import { reduzirMovimento as reduzMovimento } from '@/store/opcoesStore'
 
 interface Props {
   valores: Record<RecursoKey, Recurso>
@@ -35,7 +36,6 @@ export function Recursos({ valores, onAbrir, onMenu, secaoAtual }: Props) {
   )
 }
 
-const reduzMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 interface BarraProps {
   sigla: string

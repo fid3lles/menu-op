@@ -1,0 +1,205 @@
+/*
+ * Menu OP — Menus antes da ficha (TELA-MENUS): Menu principal, Criar ficha, Selecionar ficha e Opções.
+ * Base: components/TelaMenus do design system (referência 844×390), adaptada para a tela inteira
+ * do aparelho, com áreas seguras. O fundo (.op-fundo) é o mesmo da ficha (op-tela.css).
+ */
+
+/* ---------- Componentes do design system ---------- */
+/* bandeja de resultado (painel do dice tray) */
+.op-tray{position:absolute;left:50%;top:50%;z-index:25;width:420px;transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;visibility:hidden;
+  background:var(--fundo-100);border:1px solid var(--linha-forte);box-shadow:inset 0 0 0 3px var(--fundo-100),inset 0 0 0 4px rgba(236,231,221,.08),var(--elevacao);transition:opacity .2s,transform .2s}
+.op-tray.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto;visibility:visible}
+.op-tray .cab{display:flex;align-items:center;gap:var(--space-2);padding:8px 8px 8px var(--space-4);border-bottom:1px solid var(--linha)}
+.op-tray .cab h3{margin:0;flex:1;font:800 13px/1.2 var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--papel)}
+.op-tray .corpo{padding:var(--space-3) var(--space-4);display:grid;gap:var(--space-2)}
+.op-tray .op-maquina{color:var(--texto-2)}
+.op-tray .acoes{display:flex;gap:6px;padding:var(--space-2) var(--space-4) var(--space-3);border-top:1px solid var(--linha)}
+.op-tray .acoes>*{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
+@media (prefers-reduced-motion:reduce){.op-tray,.op-switch::after{transition:none}}
+
+/* ════ Menus (antes da ficha) ════ */
+.op-logo{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--papel);font-family:"Cinzel Decorative",var(--font-display);font-weight:900;line-height:.9;
+  filter:url(#op-pincel) drop-shadow(0 8px 20px rgba(0,0,0,.85))}
+.op-logo .l1{font-size:var(--logo,96px)}
+.op-logo .l2{font-size:calc(var(--logo,96px) * .62);letter-spacing:.02em}
+.op-logo-sub{margin-top:10px;font:700 11px/16px var(--font-sans);letter-spacing:.22em;text-transform:uppercase;color:var(--texto-2);text-align:center}
+.op-logo-sub b{display:block;font:400 12px/16px var(--font-maquina);letter-spacing:.04em;text-transform:none;color:var(--texto-3)}
+.op-menu-opc{display:flex;flex-direction:column;gap:2px;min-width:0}
+.op-opc{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:52px;padding:6px 14px;background:none;border:0;border-bottom:1px solid var(--linha);color:var(--texto);cursor:pointer;text-align:left;font:inherit}
+.op-opc .seta{width:16px;height:16px;fill:none;stroke:var(--texto-3);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s,stroke .15s}
+.op-opc .t{font:800 17px/1.15 var(--font-display);letter-spacing:.06em;text-transform:uppercase}
+.op-opc .t small{display:block;margin-top:3px;font:500 12px/1 var(--font-sans);letter-spacing:.02em;text-transform:none;color:var(--texto-2)}
+.op-opc .qtd{min-width:26px;height:22px;padding:0 6px;display:grid;place-items:center;border:1px solid var(--linha-forte);font:800 12px/1 var(--font-sans);color:var(--texto-2)}
+.op-opc:hover .seta{transform:translateX(3px);stroke:var(--papel)}
+.op-opc:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.op-opc.destaque{min-height:64px;margin-bottom:6px;border:0;background:var(--papel);color:var(--tinta);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M3 4 L18 2 L40 3.5 L71 1.5 L102 3 L140 1 L177 2.5 L210 1.2 L248 3 L290 1.5 L322 2.8 L356 1 L384 2.5 L396 1.5 L398.5 6 L397 11 L399.5 16 L397.5 22 L399 27 L395 30.5 L372 29.4 L338 31 L301 29.5 L266 30.8 L228 29.2 L190 31 L151 29.6 L118 30.9 L82 29.3 L49 31 L21 29.8 L4 30.6 L1.5 25 L3 19 L0.8 13 L2.6 8 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M3 4 L18 2 L40 3.5 L71 1.5 L102 3 L140 1 L177 2.5 L210 1.2 L248 3 L290 1.5 L322 2.8 L356 1 L384 2.5 L396 1.5 L398.5 6 L397 11 L399.5 16 L397.5 22 L399 27 L395 30.5 L372 29.4 L338 31 L301 29.5 L266 30.8 L228 29.2 L190 31 L151 29.6 L118 30.9 L82 29.3 L49 31 L21 29.8 L4 30.6 L1.5 25 L3 19 L0.8 13 L2.6 8 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.op-opc.destaque .seta{stroke:var(--tinta)}
+.op-opc.destaque .t small{color:#3a3530}
+.op-opc:disabled{cursor:not-allowed}.op-opc:disabled .t{color:var(--texto-3)}.op-opc:disabled .seta{opacity:.3}
+/* cabeçalho das subtelas */
+.op-subcab{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-4);border-bottom:1px solid var(--linha);background:rgba(18,18,20,.85)}
+.op-subcab h1{margin:0;flex:1;font:800 20px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--texto)}
+.op-subcab .cont{font:500 13px/1 var(--font-sans);color:var(--texto-2)}.op-subcab .cont b{color:var(--texto);font-weight:800}
+/* escolhas grandes (Criar ficha) */
+.op-escolha{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:var(--space-4);background:var(--fundo-200);border:1px solid var(--linha-forte);color:var(--texto);cursor:pointer;text-align:left;font:inherit;min-height:0}
+.op-escolha svg.ic{width:44px;height:44px;fill:none;stroke:var(--papel);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.op-escolha h3{margin:0;font:800 20px/1.1 var(--font-display);letter-spacing:.04em}
+.op-escolha p{margin:0;font:400 14px/20px var(--font-sans);color:var(--texto-2)}
+.op-escolha:hover{border-color:var(--papel)}
+.op-escolha.sel{background:var(--fundo-300);box-shadow:inset 0 0 0 1.5px var(--papel);border-color:var(--papel)}
+.op-escolha:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+/* card de ficha */
+.op-ficha-card{position:relative;display:flex;flex-direction:column;gap:6px;width:150px;padding:0 0 8px;background:none;border:0;color:var(--texto);cursor:pointer;text-align:left;font:inherit}
+.op-ficha-card .op-retrato{width:150px;pointer-events:none}
+.op-ficha-card .nome{font:700 15px/18px var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:26px}
+.op-ficha-card .meta{font:500 12px/1 var(--font-sans);color:var(--texto-2)}
+.op-ficha-card .quando{font:400 11px/1 var(--font-maquina);color:var(--texto-3)}
+.op-ficha-card .kebab{position:absolute;right:-4px;bottom:24px;width:36px;height:36px}
+.op-ficha-card:hover .op-retrato .moldura{filter:drop-shadow(0 0 8px rgba(236,231,221,.25))}
+.op-ficha-card:focus-visible{outline:2px solid var(--foco);outline-offset:4px}
+.op-ficha-card.novo .op-retrato{outline:2px solid var(--papel);outline-offset:3px}
+.op-silhueta{position:absolute;left:7.5%;top:5.625%;width:85%;height:88.75%;background:var(--fundo-300);display:grid;place-items:end center;overflow:hidden}
+.op-silhueta svg{width:80%;fill:var(--fundo-000);opacity:.85}
+/* menu flutuante */
+.op-popmenu{position:absolute;z-index:26;min-width:190px;padding:4px;background:var(--fundo-100);border:1px solid var(--papel);box-shadow:var(--elevacao)}
+.op-popmenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;background:none;border:0;color:var(--texto);font:600 14px/1 var(--font-sans);cursor:pointer;text-align:left}
+.op-popmenu button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.op-popmenu button:hover{background:var(--fundo-300)}
+.op-popmenu button.perigo{color:var(--acento-texto)}
+.op-popmenu hr{border:0;border-top:1px solid var(--linha);margin:4px 0}
+/* opções */
+.op-opcoes{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:0}
+.op-opcoes nav{display:flex;flex-direction:column;padding:var(--space-2) 0;border-right:1px solid var(--linha)}
+.op-opcoes nav button{min-height:44px;padding:0 var(--space-4);background:none;border:0;border-left:3px solid transparent;color:var(--texto-2);text-align:left;cursor:pointer;font:800 13px/1 var(--font-display);letter-spacing:.08em;text-transform:uppercase}
+.op-opcoes nav button[aria-selected="true"]{color:var(--texto);border-left-color:var(--papel);background:var(--fundo-200)}
+.op-opcoes nav button.perigo{color:var(--acento-texto)}
+.op-opcoes nav button:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.op-opcoes .sec{padding:var(--space-3) var(--space-6);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--linha-forte) transparent}
+.op-opcoes .sec h2{margin:0 0 var(--space-2);font:800 16px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--papel)}
+.op-pref{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--linha)}
+.op-pref .txt{font:600 15px/18px var(--font-sans);color:var(--texto)}
+.op-pref .txt small{display:block;font:400 12px/16px var(--font-sans);color:var(--texto-2)}
+.op-pref .txt em{font-style:normal;font:700 10px/1 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--texto-3);border:1px solid var(--linha-forte);padding:2px 4px;margin-left:6px;vertical-align:2px}
+.op-segurar{position:relative;overflow:hidden}
+.op-segurar i{position:absolute;inset:0 auto 0 0;width:0;background:rgba(236,231,221,.25);pointer-events:none}
+.op-segurar.segurando i{width:100%;transition:width 2s linear}
+.op-campo-apagar{width:100%;min-height:40px;padding:0 10px;background:var(--fundo-300);border:1px solid var(--acento-texto);color:var(--texto);font:800 16px/1 var(--font-sans);letter-spacing:.2em;text-transform:uppercase;box-sizing:border-box}
+.op-campo-apagar:focus-visible{outline:2px solid var(--foco);outline-offset:1px}
+.op-resumo{list-style:none;margin:0;padding:0;font:400 13px/18px var(--font-sans);color:var(--texto)}
+.op-resumo li{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:4px 0;border-bottom:1px solid var(--linha)}
+.op-resumo li::before{content:"✓";color:var(--papel);font-weight:800}
+.op-resumo li.aviso::before{content:"!";color:var(--acento-texto)}
+.op-resumo li.fora::before{content:"—";color:var(--texto-3)}
+.op-resumo li b{color:var(--texto)}
+.op-resumo li span{color:var(--texto-2)}
+@media (prefers-reduced-motion:reduce){.op-opc .seta{transition:none}.op-segurar.segurando i{transition:none;width:100%}}
+
+.op-tray .total{display:flex;flex-direction:column;gap:4px}
+.op-tray .total b{font:800 26px/1.1 var(--font-display);color:var(--texto)}
+.op-tray .total span{font:700 12px/1 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--texto-2)}
+.op-tray .op-det-desc{margin:0;font:400 14px/20px var(--font-sans);color:var(--texto)}
+.op-tray .op-maquina{margin:0;font:400 13px/18px var(--font-maquina)}
+
+/* botão ⋮ */
+.op-kebab{width:40px;height:40px;display:grid;place-items:center;padding:0;background:none;border:1px solid transparent;color:var(--texto-2);cursor:pointer;border-radius:var(--radius-sm)}
+.op-kebab svg{width:20px;height:20px;fill:currentColor}
+.op-kebab:hover{color:var(--texto);border-color:var(--linha-forte)}
+.op-kebab:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+
+/* ---------- Layout no aparelho ---------- */
+.op-menus {
+  position: fixed; inset: 0; overflow: hidden;
+  background: var(--fundo-000); color: var(--texto); font-family: var(--font-sans);
+  --margem-esq: max(var(--space-4), var(--area-esq));
+  --margem-dir: max(var(--space-4), var(--area-dir));
+}
+.op-menus .view {
+  position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column;
+  padding: var(--area-topo) 0 var(--area-baixo);
+}
+.op-menus .op-subcab { padding-left: var(--margem-esq); padding-right: var(--margem-dir); }
+.op-menus .op-veu { position: absolute; z-index: 20; }
+
+/* Menu principal: capa à esquerda, opções à direita (360px). */
+.op-menus .view.principal {
+  display: grid; grid-template-columns: minmax(0, 1fr) min(360px, 46vw); align-items: center;
+  padding-left: var(--margem-esq); padding-right: max(var(--space-8), var(--area-dir));
+}
+.op-menus .capa { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.op-menus .capa .luz {
+  position: absolute; left: -20%; top: -30%; width: 120%; height: 120%; pointer-events: none;
+  background: radial-gradient(circle at 20% 15%, rgba(90, 76, 68, 0.55) 0%, rgba(43, 36, 35, 0.3) 30%, transparent 60%);
+}
+.op-menus .capa .dado { position: absolute; left: -58px; bottom: -110px; width: 250px; opacity: 0.9; pointer-events: none; }
+.op-menus .capa .op-logo { --logo: clamp(80px, 30vh, 118px); margin-left: 70px; }
+.op-menus .capa .op-logo-sub { position: relative; margin-left: 70px; }
+.op-menus .rodape-menu {
+  position: absolute; right: max(var(--space-8), var(--area-dir)); bottom: calc(16px + var(--area-baixo));
+  font: 400 10px/1 var(--font-maquina); color: var(--texto-3);
+}
+
+/* Criar ficha: duas escolhas compactas lado a lado, centralizadas na tela. */
+.op-menus .criar {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 300px));
+  justify-content: center; align-content: center; gap: var(--space-4);
+  padding: var(--space-4) var(--margem-dir) var(--space-4) var(--margem-esq); overflow-y: auto;
+}
+.op-menus .criar .op-escolha { justify-content: center; gap: 6px; padding: var(--space-3) var(--space-4); }
+.op-menus .criar .op-escolha svg.ic { width: 32px; height: 32px; }
+.op-menus .criar .op-escolha h3 { font-size: 17px; }
+.op-menus .criar .op-escolha p { font-size: 13px; line-height: 18px; }
+.op-menus .imp { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; width: 100%; }
+.op-menus .imp .op-opc { min-height: 46px; padding: 4px 10px; background: var(--fundo-100); border: 1px solid var(--linha-forte); }
+.op-menus .imp .op-opc .t { font-size: 14px; }
+.op-menus .erro { margin: 0; padding: 6px 8px; border: 1px solid var(--acento-texto); font: 500 12px/16px var(--font-sans); color: var(--texto); }
+
+/* Selecionar ficha: grade de cards com rolagem. */
+.op-menus .grade {
+  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start;
+  gap: var(--space-4) var(--space-6); padding: var(--space-4) var(--margem-dir) var(--space-4) var(--margem-esq);
+  scrollbar-width: thin; scrollbar-color: var(--linha-forte) transparent;
+}
+.op-menus .card-ficha { position: relative; }
+.op-menus .card-ficha .op-kebab { position: absolute; right: -6px; bottom: 30px; color: var(--texto-2); }
+.op-menus .op-ficha-card .op-retrato { background: var(--fundo-200); }
+.op-menus .op-ficha-card .op-retrato > img.foto,
+.op-menus .op-ficha-card .op-retrato > video.foto {
+  position: absolute; left: 7.5%; top: 5.625%; width: 85%; height: 88.75%; object-fit: cover; filter: grayscale(0.35) contrast(1.08);
+}
+.op-menus .op-ficha-card .op-retrato > svg.moldura { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Opções: navegação à esquerda, seção à direita. */
+.op-menus .op-opcoes { flex: 1; min-height: 0; padding-left: var(--area-esq); padding-right: var(--area-dir); }
+.op-menus .op-opcoes .lim { max-width: 440px; }
+.op-menus .op-opcoes .op-aviso.leve { margin-top: 10px; }
+.op-menus .op-pref .op-seg { min-width: 240px; }
+
+/* Bandejas (confirmações e resumo da importação) sobre o véu, sempre dentro da tela. */
+.op-menus .op-tray { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; }
+.op-menus .op-tray .corpo { overflow-y: auto; min-height: 0; }
+.op-menus .op-tray .campo { display: grid; gap: 6px; font: 700 11px/1 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-2); }
+.op-menus .op-tray .op-btn, .op-menus .op-tray .op-btn2 { min-height: 40px; }
+.op-menus .op-toast { bottom: calc(24px + var(--area-baixo)); }
+
+/* Telas mais baixas (ex.: 667×375): capa menor, opções mais justas. */
+@media (max-height: 380px) {
+  .op-menus .op-opc { min-height: 46px; }
+  .op-menus .op-opc.destaque { min-height: 58px; }
+  .op-menus .capa .dado { width: 210px; bottom: -95px; }
+}
+
+/* "Reduzir movimento" forçado nas Opções (o prefers-reduced-motion só vê o aparelho). */
+html[data-movimento='sim'] *, html[data-movimento='sim'] *::before, html[data-movimento='sim'] *::after {
+  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
+}
+
+/* Fundo invisível do menu ⋮ do card: toque fora fecha. */
+.op-menus .op-pop-fundo { position: absolute; inset: 0; z-index: 25; }
+.op-menus .op-switch:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* "Começar do zero" desabilitado (Em breve) */
+.op-menus .op-escolha:disabled { opacity: 0.45; cursor: not-allowed; border-color: var(--linha-forte); }
+.op-menus .op-embreve { font-style: normal; font: 700 10px/1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); border: 1px solid var(--linha-forte); padding: 3px 5px; margin-left: 8px; vertical-align: 4px; }
+.op-tray .imp { margin-top: 0; }

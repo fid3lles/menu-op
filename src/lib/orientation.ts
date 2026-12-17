@@ -20,10 +20,11 @@ export function useIsPortrait() {
 /**
  * No navegador, a trava de orientação só funciona em tela cheia (e não existe no Safari/iOS).
  * Precisa ser chamada a partir de um toque do usuário. No app nativo a trava e a tela cheia
- * já vêm do sistema (MB-04, MB-05), então não faz nada.
+ * já vêm do sistema (MB-04, MB-05), então não faz nada. No computador (sem tela de toque)
+ * também não: lá a tela cheia só atrapalha.
  */
 export async function enterFullscreenLandscape() {
-  if (ehNativo) return
+  if (ehNativo || !window.matchMedia('(pointer: coarse)').matches) return
   try {
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
       await document.documentElement.requestFullscreen({ navigationUI: 'hide' })

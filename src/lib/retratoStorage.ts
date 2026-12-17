@@ -1,6 +1,6 @@
 import { apagarMidia, carregarUrl, guardarEmCache, midiaEmCache, salvarMidia } from './midiaStorage'
 
-/** Foto/vídeo do Retrato (D-06). Uma ficha por aparelho, então há um único registro. */
+/** Foto/vídeo do Retrato (D-06), da ficha aberta (o prefixo da ficha entra em midiaStorage). */
 const CHAVE = 'retrato'
 
 export const salvarRetrato = (arquivo: Blob) => salvarMidia(CHAVE, arquivo)

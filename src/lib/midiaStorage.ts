@@ -1,9 +1,24 @@
 /**
  * Mídias guardadas no aparelho (IndexedDB — localStorage não comporta imagens e vídeos):
  * o Retrato (D-06) e as fotos dos itens do Inventário (IN-07). Nada disso vai no JSON exportado.
+ *
+ * Várias fichas (MN-01/MN-04): cada mídia fica sob o id da ficha, `f:<idFicha>:<chave>`. As telas
+ * continuam usando a chave curta (`retrato`, `item:<id>:<data>`); o prefixo da ficha aberta entra
+ * aqui, sozinho. Assim apagar/duplicar uma ficha mexe só nas mídias dela.
  */
 const DB_NOME = 'menu-op'
 const STORE = 'midia'
+
+let fichaAtual: string | null = null
+
+/** Ficha cujas mídias as telas estão lendo e gravando (a ficha aberta). */
+export function definirFichaDasMidias(id: string | null) {
+  fichaAtual = id
+}
+
+const prefixo = (idFicha: string) => `f:${idFicha}:`
+/** Chave completa no IndexedDB para a chave curta da ficha aberta. */
+const k = (chave: string) => (fichaAtual ? prefixo(fichaAtual) + chave : chave)
 
 function abrir(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -27,29 +42,86 @@ async function transacao<T>(modo: IDBTransactionMode, fazer: (s: IDBObjectStore)
   }
 }
 
-export async function carregarMidia(chave: string): Promise<Blob | null> {
+async function lerBlob(chaveCompleta: string): Promise<Blob | null> {
   try {
-    const blob = await transacao<unknown>('readonly', (s) => s.get(chave))
+    const blob = await transacao<unknown>('readonly', (s) => s.get(chaveCompleta))
     return blob instanceof Blob ? blob : null
   } catch {
     return null
   }
 }
 
+export const carregarMidia = (chave: string) => lerBlob(k(chave))
+
 export function salvarMidia(chave: string, arquivo: Blob) {
-  return transacao('readwrite', (s) => s.put(arquivo, chave))
+  return transacao('readwrite', (s) => s.put(arquivo, k(chave)))
 }
 
 export async function apagarMidia(chave: string) {
-  trocarCache(chave, undefined)
+  const completa = k(chave)
+  trocarCache(completa, undefined)
   try {
-    await transacao('readwrite', (s) => s.delete(chave))
+    await transacao('readwrite', (s) => s.delete(completa))
   } catch {
     // nada salvo
   }
 }
 
-/** Apaga todas as mídias do aparelho (ao apagar a ficha). */
+async function listarChaves(): Promise<string[]> {
+  try {
+    const chaves = await transacao<IDBValidKey[]>('readonly', (s) => s.getAllKeys())
+    return chaves.filter((c): c is string => typeof c === 'string')
+  } catch {
+    return []
+  }
+}
+
+/** Apaga as mídias de uma ficha (retrato e fotos de itens), sem mexer nas outras (MN-04). */
+export async function apagarMidiasDaFicha(idFicha: string) {
+  const p = prefixo(idFicha)
+  for (const chave of await listarChaves()) {
+    if (!chave.startsWith(p)) continue
+    trocarCache(chave, undefined)
+    try {
+      await transacao('readwrite', (s) => s.delete(chave))
+    } catch {
+      // segue com as outras
+    }
+  }
+}
+
+/** Copia as mídias de uma ficha para outra (Duplicar). */
+export async function copiarMidiasDaFicha(de: string, para: string) {
+  const p = prefixo(de)
+  for (const chave of await listarChaves()) {
+    if (!chave.startsWith(p)) continue
+    const blob = await lerBlob(chave)
+    if (blob) await transacao('readwrite', (s) => s.put(blob, prefixo(para) + chave.slice(p.length)))
+  }
+}
+
+/**
+ * Migração (MN-05): mídias gravadas antes de existirem várias fichas não têm o prefixo `f:`.
+ * Elas passam a ser da ficha migrada.
+ */
+export async function migrarMidiasSemFicha(idFicha: string) {
+  for (const chave of await listarChaves()) {
+    if (chave.startsWith('f:')) continue
+    const blob = await lerBlob(chave)
+    if (blob) await transacao('readwrite', (s) => s.put(blob, prefixo(idFicha) + chave))
+    try {
+      await transacao('readwrite', (s) => s.delete(chave))
+    } catch {
+      // fica a cópia nova
+    }
+  }
+}
+
+/** Retrato de qualquer ficha (cards de Selecionar ficha), pelo mesmo cache das telas. */
+export const carregarUrlDaFicha = (idFicha: string, chave: string) => carregarUrlCompleta(prefixo(idFicha) + chave)
+export const midiaDaFichaEmCache = (idFicha: string, chave: string) => cache.get(prefixo(idFicha) + chave)
+
+/** Apaga todas as mídias do aparelho (Opções → Apagar dados). */
 export async function apagarTodasMidias() {
   for (const m of cache.values()) if (m) URL.revokeObjectURL(m.url)
   cache.clear()
@@ -85,14 +157,16 @@ function trocarCache(chave: string, nova: MidiaUrl | null | undefined) {
 }
 
 /** Leitura síncrona do cache (para o primeiro render). */
-export const midiaEmCache = (chave: string): MidiaUrl | null | undefined => cache.get(chave)
+export const midiaEmCache = (chave: string): MidiaUrl | null | undefined => cache.get(k(chave))
 
 /** Carrega a mídia (uma vez) e devolve a URL do cache. */
-export function carregarUrl(chave: string): Promise<MidiaUrl | null> {
+export const carregarUrl = (chave: string) => carregarUrlCompleta(k(chave))
+
+function carregarUrlCompleta(chave: string): Promise<MidiaUrl | null> {
   if (cache.has(chave)) return Promise.resolve(cache.get(chave) ?? null)
   let p = carregando.get(chave)
   if (!p) {
-    p = carregarMidia(chave).then((blob) => {
+    p = lerBlob(chave).then((blob) => {
       const m = blob ? paraUrl(blob) : null
       // Se nesse meio tempo a mídia foi trocada/apagada, vale a versão nova.
       if (carregando.get(chave) === p) trocarCache(chave, m)
@@ -107,6 +181,6 @@ export function carregarUrl(chave: string): Promise<MidiaUrl | null> {
 /** Coloca no cache uma mídia recém-escolhida (antes mesmo de terminar de salvar). */
 export function guardarEmCache(chave: string, arquivo: Blob): MidiaUrl {
   const m = paraUrl(arquivo)
-  trocarCache(chave, m)
+  trocarCache(k(chave), m)
   return m
 }

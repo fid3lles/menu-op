@@ -6,7 +6,8 @@ import { useFaixaLateral } from '@/lib/useFaixaLateral'
 import { useRolagem, type AcaoRolagem, type ResumoRolagem } from './rolagem'
 import { toqueFora } from '@/lib/toqueFora'
 
-const reduzMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+import { reduzirMovimento as reduzMovimento, useOpcoes } from '@/store/opcoesStore'
+import { vibrarDados } from '@/lib/vibrar'
 
 /** d3 é jogado como d6 e lido pela metade (arredondada para cima). */
 const fisico = (l: Lados): LadosFisicos => (l === 3 ? 6 : l)
@@ -105,12 +106,14 @@ export function TelaRolagem() {
         !!r.critico,
       )
       setResultado({ id: pedido.id, resumo: r })
+      vibrarDados()
     }
 
     const c = cena.current
     if (c) {
       c.lancar(pedido.dados.map(fisico), pedido.tema).then(terminar)
-      if (reduzMovimento()) requestAnimationFrame(() => c.pular())
+      // Opções: "Pular animação" ou "Reduzir movimento" → os dados já aparecem parados.
+      if (reduzMovimento() || useOpcoes.getState().pularAnimacao) requestAnimationFrame(() => c.pular())
     } else {
       // Sem WebGL: sorteio simples, sem animação.
       queueMicrotask(() => terminar(pedido.dados.map((l) => 1 + Math.floor(Math.random() * fisico(l)))))

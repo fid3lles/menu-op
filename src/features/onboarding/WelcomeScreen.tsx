@@ -11,9 +11,12 @@ const FICHA_TESTE = import.meta.env.DEV || ehNativo
 
 interface Props {
   onStartOnboarding: () => void
+  /** Nome da ficha guardada, quando o jogador voltou para o menu sem apagá-la. */
+  fichaAtual?: string
+  onContinuar?: () => void
 }
 
-export function WelcomeScreen({ onStartOnboarding }: Props) {
+export function WelcomeScreen({ onStartOnboarding, fichaAtual, onContinuar }: Props) {
   const setCharacter = useCharacterStore((s) => s.setCharacter)
   const fileInput = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
@@ -38,12 +41,20 @@ export function WelcomeScreen({ onStartOnboarding }: Props) {
       </section>
 
       <section className="flex w-72 flex-col gap-3">
+        {fichaAtual && (
+          <button
+            onClick={onContinuar}
+            className="rounded-lg bg-op-accent px-4 py-3 font-semibold active:scale-[0.98]"
+          >
+            Continuar: {fichaAtual}
+          </button>
+        )}
         <button
           onClick={() => {
             void enterFullscreenLandscape()
             onStartOnboarding()
           }}
-          className="rounded-lg bg-op-accent px-4 py-3 font-semibold active:scale-[0.98]"
+          className={`rounded-lg px-4 py-3 font-semibold active:scale-[0.98] ${fichaAtual ? 'border border-op-border bg-op-surface' : 'bg-op-accent'}`}
         >
           Criar ficha
         </button>
