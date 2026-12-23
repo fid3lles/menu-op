@@ -20,6 +20,7 @@ async function aquecer() {
   let cena: InstanceType<typeof CenaDados> | null = null
   try {
     cena = new CenaDados(canvas)
+    cena.silenciosa = true
     cena.redimensionar(320, 240)
     // Os dois temas (teste e dano) com todos os tipos de dado: texturas e materiais prontos.
     for (const tema of ['teste', 'dano'] as const) {

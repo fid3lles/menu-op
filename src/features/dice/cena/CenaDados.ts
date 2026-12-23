@@ -3,6 +3,7 @@
  * Este módulo é carregado sob demanda (import dinâmico) para não pesar a abertura do app.
  */
 import * as THREE from 'three'
+import { tocarImpacto } from '@/lib/somDados'
 import { FisicaBandeja, verticesOctogono, type LimitesBandeja } from './fisica'
 import { criarMalhaDado, prepararFonte, type TemaDado } from './malhas'
 import type { LadosFisicos } from './poliedros'
@@ -33,8 +34,13 @@ export class CenaDados {
   private destruida = false
   /** Toque para pular chegou antes dos dados entrarem na bandeja. */
   private pularPendente = false
+  /** Sem som (cena escondida do aquecimento). */
+  silenciosa = false
 
   constructor(canvas: HTMLCanvasElement) {
+    this.fisica.aoImpacto = (v, sup) => {
+      if (!this.silenciosa) tocarImpacto(v, sup)
+    }
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     this.renderer.outputColorSpace = THREE.SRGBColorSpace

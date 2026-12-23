@@ -118,6 +118,10 @@ export async function migrarMidiasSemFicha(idFicha: string) {
 }
 
 /** Retrato de qualquer ficha (cards de Selecionar ficha), pelo mesmo cache das telas. */
+/** Grava uma mídia direto numa ficha (ex.: o retrato escolhido no onboarding, antes de a ficha abrir). */
+export const salvarMidiaDaFicha = (idFicha: string, chave: string, arquivo: Blob) =>
+  transacao('readwrite', (s) => s.put(arquivo, prefixo(idFicha) + chave))
+
 export const carregarUrlDaFicha = (idFicha: string, chave: string) => carregarUrlCompleta(prefixo(idFicha) + chave)
 export const midiaDaFichaEmCache = (idFicha: string, chave: string) => cache.get(prefixo(idFicha) + chave)
 

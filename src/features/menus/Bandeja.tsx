@@ -7,10 +7,12 @@ interface Props {
   /** Botões do rodapé (Cancelar · Confirmar…). */
   acoes?: ReactNode
   onFechar: () => void
+  /** Classe extra no painel (ex.: `larga`). */
+  className?: string
 }
 
 /** Painel centralizado sobre o véu (`.op-tray` do design system): confirmações e resumos dos menus. */
-export function Bandeja({ titulo, children, acoes, onFechar }: Props) {
+export function Bandeja({ titulo, children, acoes, onFechar, className }: Props) {
   const [on, setOn] = useState(false)
   useEffect(() => {
     const id = requestAnimationFrame(() => setOn(true))
@@ -22,7 +24,7 @@ export function Bandeja({ titulo, children, acoes, onFechar }: Props) {
     }
   }, [onFechar])
   return (
-    <div className={`op-tray${on ? ' on' : ''}`} role="dialog" aria-modal="true" aria-label={titulo}>
+    <div className={`op-tray${className ? ` ${className}` : ''}${on ? ' on' : ''}`} role="dialog" aria-modal="true" aria-label={titulo}>
       <div className="cab">
         <h3>{titulo}</h3>
         <button className="op-fechar" aria-label="Fechar" onClick={onFechar}>

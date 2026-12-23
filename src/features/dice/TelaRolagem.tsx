@@ -7,6 +7,7 @@ import { useRolagem, type AcaoRolagem, type ResumoRolagem } from './rolagem'
 import { toqueFora } from '@/lib/toqueFora'
 
 import { reduzirMovimento as reduzMovimento, useOpcoes } from '@/store/opcoesStore'
+import { liberarSom, tocarChocalho } from '@/lib/somDados'
 import { vibrarDados } from '@/lib/vibrar'
 
 /** d3 é jogado como d6 e lido pela metade (arredondada para cima). */
@@ -110,10 +111,14 @@ export function TelaRolagem() {
     }
 
     const c = cena.current
+    const semFisica = !c || reduzMovimento() || useOpcoes.getState().pularAnimacao
+    // Som: com a física rodando, cada batida toca sozinha; sem ela, um chocalhar curto.
+    liberarSom()
+    if (semFisica) tocarChocalho(pedido.dados.length)
     if (c) {
       c.lancar(pedido.dados.map(fisico), pedido.tema).then(terminar)
       // Opções: "Pular animação" ou "Reduzir movimento" → os dados já aparecem parados.
-      if (reduzMovimento() || useOpcoes.getState().pularAnimacao) requestAnimationFrame(() => c.pular())
+      if (semFisica) requestAnimationFrame(() => c.pular())
     } else {
       // Sem WebGL: sorteio simples, sem animação.
       queueMicrotask(() => terminar(pedido.dados.map((l) => 1 + Math.floor(Math.random() * fisico(l)))))

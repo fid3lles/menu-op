@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { RotateDeviceOverlay } from '@/components/RotateDeviceOverlay'
 import { TelaCarregando } from '@/features/carregando/TelaCarregando'
 import { TelaRolagem } from '@/features/dice/TelaRolagem'
 import { TelaMenus } from '@/features/menus/TelaMenus'
-import { OnboardingScreen } from '@/features/onboarding/OnboardingScreen'
 import { SheetScreen } from '@/features/sheet/SheetScreen'
 import { useCharacterStore } from '@/store/characterStore'
 import { fecharFicha, iniciarFichas, useFichas } from '@/store/fichasStore'
 import { carregarOpcoes } from '@/store/opcoesStore'
+
+// O onboarding (catálogos de criação) é um pacote à parte, baixado ao tocar em "Começar do zero".
+const TelaOnboarding = lazy(() => import('@/features/onboarding/TelaOnboarding').then((m) => ({ default: m.TelaOnboarding })))
 
 export default function App() {
   const character = useCharacterStore((s) => s.character)
@@ -45,9 +47,10 @@ export default function App() {
         // A ficha ocupa a tela inteira e cuida das próprias áreas seguras.
         <SheetScreen character={character} onVoltarMenu={fecharFicha} />
       ) : onboarding ? (
-        <div className="safe-area h-full">
-          <OnboardingScreen onCancel={() => setOnboarding(false)} />
-        </div>
+        // Criar ficha → Começar do zero: cuida das próprias áreas seguras, como os menus.
+        <Suspense fallback={<div className="h-full" />}>
+          <TelaOnboarding onSair={() => setOnboarding(false)} />
+        </Suspense>
       ) : (
         // O app sempre abre no Menu principal (MN-10).
         <TelaMenus onComecarDoZero={() => setOnboarding(true)} />

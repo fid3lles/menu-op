@@ -97,6 +97,9 @@ export class FisicaBandeja {
   private passosParado = 0
   private tempo = 0
   terminou = false
+  /** Batidas dos dados (velocidade do impacto e no quê), para o som. Mudo durante terminarJa. */
+  aoImpacto: ((velocidade: number, superficie: 'mesa' | 'parede' | 'dado') => void) | null = null
+  private mudo = false
   limites: LimitesBandeja = { meiaLargura: 8, meiaProfundidade: 5, centroZ: 0 }
 
   private rng: () => number
@@ -211,6 +214,7 @@ export class FisicaBandeja {
       const f = forca * (0.85 + r() * 0.3)
       corpo.velocity.set(dx * f + px * desvio, 1 + r() * 3, dz * f + pz * desvio)
       corpo.angularVelocity.set((r() - 0.5) * 40, (r() - 0.5) * 40, (r() - 0.5) * 40)
+      corpo.addEventListener('collide', (e: { body: CANNON.Body; contact: CANNON.ContactEquation }) => this.colidiu(corpo, e))
       this.mundo.addBody(corpo)
       this.dados.push({ lados: lado, corpo, empurroes: 0 })
     })
@@ -246,10 +250,21 @@ export class FisicaBandeja {
     return this.terminou
   }
 
-  /** Simula até o fim de uma vez (toque para pular / movimento reduzido). */
+  /** Simula até o fim de uma vez (toque para pular / movimento reduzido). Sem som: seria tudo junto. */
   terminarJa(maxPassos = 60 * 15) {
+    this.mudo = true
     for (let i = 0; i < maxPassos && !this.passo(); i++);
+    this.mudo = false
     this.terminou = true
+  }
+
+  /** Colisão de um dado: avisa o som com a velocidade do impacto (dado contra dado, uma vez só). */
+  private colidiu(corpo: CANNON.Body, e: { body: CANNON.Body; contact: CANNON.ContactEquation }) {
+    if (this.mudo || !this.aoImpacto) return
+    const outro = e.body
+    const superficie = outro.material === this.matDado ? 'dado' : outro.material === this.matChao ? 'mesa' : 'parede'
+    if (superficie === 'dado' && corpo.id > outro.id) return
+    this.aoImpacto(Math.abs(e.contact.getImpactVelocityAlongNormal()), superficie)
   }
 
   /** Quão "deitado" o dado está: 1 = face (ou base, no d4) perfeitamente plana. */

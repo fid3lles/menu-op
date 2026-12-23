@@ -35,6 +35,16 @@ export interface DefesaFicha {
   esquiva?: number
 }
 
+export interface DescricaoFicha {
+  idade?: number
+  aparencia?: string
+  /** Até três traços (um em conflito com os outros). */
+  personalidade?: string[]
+  /** Um evento bom e um ruim. */
+  historico?: string
+  objetivo?: string
+}
+
 export interface Character {
   schemaVersion: number
   id: string
@@ -62,6 +72,10 @@ export interface Character {
   habilidades?: HabilidadeFicha[]
   /** Edições do jogador nas habilidades automáticas (homebrew), pelo id da automática. */
   habilidadesEditadas?: Record<string, Partial<HabilidadeFicha>>
+  /** Conceito em uma frase (onboarding, passo 1). */
+  conceito?: string
+  /** Descrição opcional do onboarding (ON-08): não afeta as regras. */
+  descricao?: DescricaoFicha
   /** Campos livres para homebrew e dados ainda não modelados. */
   notas?: string
   criadoEm: string

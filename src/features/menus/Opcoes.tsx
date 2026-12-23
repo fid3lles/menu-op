@@ -105,10 +105,8 @@ export function Opcoes({ versao, onVoltar, onBandeja, avisar }: Props) {
               <h2>Dados e animação</h2>
               <Pref
                 titulo="Som dos dados"
-                detalhe="Barulho dos dados rolando no tray."
-                selo="Em breve"
-                ligado={false}
-                desativado
+                detalhe="Barulho dos dados batendo no tray."
+                ligado={opcoes.som}
                 onTrocar={() => mudarOpcao('som', !opcoes.som)}
               />
               <Pref

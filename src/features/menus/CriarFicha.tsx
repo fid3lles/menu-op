@@ -10,8 +10,8 @@ import { IC_IMPORTAR, IC_ZERO, SETA, VOLTAR } from './icones'
 
 interface Props {
   onVoltar: () => void
-  /** "Começar do zero" está desabilitado ("Em breve"); fica para quando o passo a passo voltar. */
-  onComecarDoZero?: () => void
+  /** "Começar do zero": abre o onboarding de criação (TELA-ONBOARDING). */
+  onComecarDoZero: () => void
   /** Abre (ou fecha, com `null`) uma bandeja sobre o véu da tela de menus. */
   onBandeja: (b: React.ReactNode | null) => void
 }
@@ -19,12 +19,12 @@ interface Props {
 type Origem = 'arquivo' | 'caixinha'
 
 /**
- * Criar ficha (MN-11): "Começar do zero" (por enquanto desabilitado, "Em breve") ou "Importar JSON",
+ * Criar ficha (MN-11): "Começar do zero" (abre o onboarding de criação) ou "Importar JSON",
  * que abre uma bandeja com as opções: arquivo do Menu OP, ficha da Caixinha Quântica (MN-15) ou a
  * ficha de teste. Importar sempre cria uma
  * ficha nova (id novo) e abre direto; arquivo inválido mostra o erro e não cria nada.
  */
-export function CriarFicha({ onVoltar, onBandeja }: Props) {
+export function CriarFicha({ onVoltar, onComecarDoZero, onBandeja }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const origem = useRef<Origem>('arquivo')
 
@@ -84,10 +84,10 @@ export function CriarFicha({ onVoltar, onBandeja }: Props) {
         <h1>Criar ficha</h1>
       </header>
       <div className="criar">
-        <button className="op-escolha zero" disabled aria-disabled="true">
+        <button className="op-escolha zero" onClick={onComecarDoZero}>
           {IC_ZERO}
           <h3>
-            Começar do zero <em className="op-embreve">Em breve</em>
+            Começar do zero
           </h3>
           <p>Monte o agente passo a passo: origem, classe, atributos, perícias e trilha.</p>
         </button>

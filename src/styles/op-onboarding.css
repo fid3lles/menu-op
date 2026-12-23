@@ -1,0 +1,432 @@
+/*
+ * Menu OP — Onboarding de criação de ficha (TELA-ONBOARDING): Criar ficha → Começar do zero.
+ * Base: components/TelaOnboarding do design system (referência 844×390), na tela inteira do
+ * aparelho com áreas seguras. A raiz usa .op-menus (fundo, véu, bandeja e toast dos menus).
+ */
+
+/* ---------- Componentes do design system ---------- */
+.op-onb-cab{display:flex;align-items:center;gap:var(--space-3);padding:6px var(--space-3);border-bottom:1px solid var(--linha);background:rgba(18,18,20,.88)}
+.op-onb-cab .op-fechar{width:36px;height:36px}
+.op-passos{flex:1;display:flex;align-items:center;gap:4px;list-style:none;margin:0;padding:0;min-width:0}
+.op-passos li{flex:1;min-width:0}
+.op-passo{width:100%;display:flex;align-items:center;gap:6px;min-height:34px;padding:0 6px;background:none;border:0;color:var(--texto-3);cursor:pointer;font:800 11px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.op-passo .n{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:var(--radius-full);border:1.5px solid currentColor;font:800 11px/1 var(--font-sans)}
+.op-passo .t{overflow:hidden;text-overflow:ellipsis}
+.op-passo.feito{color:var(--texto-2)}
+.op-passo.feito .n{background:var(--texto-2);border-color:var(--texto-2);color:var(--fundo-000)}
+.op-passo[aria-current="step"]{color:var(--tinta);background:var(--papel);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M3 4 L18 2 L40 3.5 L71 1.5 L102 3 L140 1 L177 2.5 L210 1.2 L248 3 L290 1.5 L322 2.8 L356 1 L384 2.5 L396 1.5 L398.5 6 L397 11 L399.5 16 L397.5 22 L399 27 L395 30.5 L372 29.4 L338 31 L301 29.5 L266 30.8 L228 29.2 L190 31 L151 29.6 L118 30.9 L82 29.3 L49 31 L21 29.8 L4 30.6 L1.5 25 L3 19 L0.8 13 L2.6 8 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M3 4 L18 2 L40 3.5 L71 1.5 L102 3 L140 1 L177 2.5 L210 1.2 L248 3 L290 1.5 L322 2.8 L356 1 L384 2.5 L396 1.5 L398.5 6 L397 11 L399.5 16 L397.5 22 L399 27 L395 30.5 L372 29.4 L338 31 L301 29.5 L266 30.8 L228 29.2 L190 31 L151 29.6 L118 30.9 L82 29.3 L49 31 L21 29.8 L4 30.6 L1.5 25 L3 19 L0.8 13 L2.6 8 Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.op-passo[aria-current="step"] .n{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+.op-passo:focus-visible{outline:2px solid var(--foco);outline-offset:1px}
+.op-onb-corpo{flex:1;min-height:0;overflow-y:auto;padding:var(--space-3) var(--space-4);scrollbar-width:thin;scrollbar-color:var(--linha-forte) transparent}
+.op-onb-rod{display:flex;align-items:center;gap:var(--space-2);padding:6px var(--space-4);border-top:1px solid var(--linha);background:rgba(18,18,20,.92)}
+.op-onb-rod .falta{flex:1;font:600 13px/16px var(--font-sans);color:var(--texto-2);display:flex;align-items:center;gap:6px}
+.op-onb-rod .falta.erro{color:var(--acento-texto)}
+.op-onb-rod .falta.ok{color:var(--texto)}
+.op-onb-rod .op-btn,.op-onb-rod .op-btn2{min-height:40px;min-width:120px}
+.op-titulo-passo{margin:0 0 var(--space-2);display:flex;align-items:baseline;gap:10px;font:800 18px/1 var(--font-display);letter-spacing:.04em;color:var(--texto)}
+.op-titulo-passo small{font:400 13px/1 var(--font-sans);letter-spacing:0;color:var(--texto-2)}
+.op-tag-auto,.op-tag-esc{display:inline-flex;align-items:center;height:18px;padding:0 6px;font:800 9px/1 var(--font-sans);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.op-tag-auto{border:1px dashed var(--texto-3);color:var(--texto-3)}
+/* "Automático": etiqueta cinza com o texto vazado (mostra o fundo atrás). Com "screen", o preto do
+   texto some e deixa ver o que está embaixo; o cinza continua cinza sobre o fundo escuro. */
+.op-onb .op-tag-auto { border: 0; background: var(--texto-3); color: #000; mix-blend-mode: screen; }
+.op-tag-esc{border:1px solid var(--papel);color:var(--papel)}
+/* NEX */
+.op-nex{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.op-nex::-webkit-scrollbar{display:none}
+.op-nex button{flex:none;min-width:44px;height:36px;padding:0 6px;background:var(--fundo-300);border:1px solid var(--linha-forte);color:var(--texto-2);font:800 13px/1 var(--font-sans);font-variant-numeric:tabular-nums;cursor:pointer}
+.op-nex button.on{background:var(--papel);border-color:var(--papel);color:var(--tinta)}
+.op-nex button:focus-visible{outline:2px solid var(--foco);outline-offset:1px}
+/* atributos */
+.op-atrs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-3)}
+.op-atr{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.op-atr .disco{width:78px;height:78px;border-radius:var(--radius-full);border:4px solid var(--papel);background:var(--fundo-000);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--fundo-000),0 0 0 4px rgba(236,231,221,.35)}
+.op-atr .disco b{font:800 30px/1 var(--font-sans);color:var(--texto)}
+.op-atr .disco span{font:700 15px/1 var(--font-display);color:var(--texto-2)}
+.op-atr.zero .disco{border-color:var(--texto-3)}.op-atr.zero .disco b{color:var(--texto-3)}
+.op-atr.max .disco{border-color:var(--papel);box-shadow:0 0 0 3px var(--fundo-000),0 0 0 4px var(--papel)}
+.op-atr .ctl{display:flex;gap:6px}
+.op-atr .ctl button{width:40px;height:36px;display:grid;place-items:center;background:var(--fundo-200);border:1px solid var(--linha-forte);color:var(--papel);cursor:pointer;font:800 18px/1 var(--font-sans);border-radius:var(--radius-sm)}
+.op-atr .ctl button:disabled{opacity:.3;cursor:not-allowed}
+.op-atr .ctl button:focus-visible{outline:2px solid var(--foco);outline-offset:1px}
+.op-atr .nome{font:700 10px/1 var(--font-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--texto-2)}
+.op-atr .ef{font:400 11px/14px var(--font-sans);color:var(--texto-3);max-width:140px}
+.op-pontos{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--linha-forte);background:var(--fundo-200)}
+.op-pontos b{font:800 26px/1 var(--font-display);color:var(--texto);font-variant-numeric:tabular-nums}
+.op-pontos.zero b{color:var(--texto-2)}.op-pontos.neg b{color:var(--acento-texto)}
+.op-pontos span{font:500 12px/15px var(--font-sans);color:var(--texto-2)}
+/* cards de escolha (origem, classe, trilha) */
+.op-cards{display:grid;gap:8px}
+.op-card{position:relative;display:flex;flex-direction:column;gap:5px;padding:8px 10px;background:var(--fundo-200);border:1px solid var(--linha-forte);color:var(--texto);cursor:pointer;text-align:left;font:inherit}
+.op-card h4{margin:0;font:700 14px/17px var(--font-display);color:var(--texto)}
+.op-card p{margin:0;font:400 12px/16px var(--font-sans);color:var(--texto-2)}
+.op-card .chips{display:flex;flex-wrap:wrap;gap:4px}
+.op-card .chips span{padding:2px 6px;border:1px solid var(--linha-forte);font:700 10px/14px var(--font-sans);letter-spacing:.04em;color:var(--texto-2)}
+.op-card:hover{border-color:var(--texto-3)}
+.op-card.sel{background:var(--fundo-300);border-color:var(--papel);box-shadow:inset 0 0 0 1px var(--papel)}
+.op-card.sel::after{content:"✓";position:absolute;right:8px;top:6px;width:20px;height:20px;display:grid;place-items:center;border-radius:var(--radius-full);background:var(--papel);color:var(--tinta);font:800 12px/1 var(--font-sans)}
+.op-card:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.op-card .rec{display:flex;gap:10px;font:800 13px/1 var(--font-sans);font-variant-numeric:tabular-nums}
+.op-card .rec .pv{color:var(--pv)}.op-card .rec .pe{color:var(--pe)}.op-card .rec .san{color:var(--san)}
+/* progressão */
+.op-prog-lista{list-style:none;margin:0;padding:0}
+.op-prog-lista li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--linha)}
+.op-prog-lista li>b{font:800 15px/1 var(--font-display);color:var(--papel)}
+.op-prog-lista li .o{display:flex;flex-direction:column;gap:5px;min-width:0}
+.op-prog-lista li .o>span{font:600 13px/16px var(--font-sans);color:var(--texto)}
+.op-prog-lista li .o>span small{font-weight:400;color:var(--texto-2)}
+.op-prog-lista li.auto>b{color:var(--texto-3)}
+.op-prog-lista li.auto .o>span{color:var(--texto-2);font-weight:500}
+.op-prog-lista select,.op-sel{min-height:36px;padding:0 8px;background:var(--fundo-300);border:1px solid var(--linha-forte);color:var(--texto);font:500 14px/1 var(--font-sans);max-width:100%}
+.op-prog-lista select.falta,.op-sel.falta{border-color:var(--acento-texto)}
+/* perícias */
+.op-per-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px}
+.op-per{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:6px;min-height:34px;padding:0 6px;background:none;border:1px solid transparent;border-bottom-color:var(--linha);color:var(--texto-2);cursor:pointer;text-align:left;font:600 12px/1 var(--font-sans);letter-spacing:.02em;text-transform:uppercase}
+.op-per .cx{width:16px;height:16px;border:1.5px solid var(--linha-forte);display:grid;place-items:center;font:800 11px/1 var(--font-sans);color:var(--tinta)}
+.op-per .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-per .at{font:700 10px/1 var(--font-display);color:var(--texto-3)}
+.op-per.on{color:var(--texto)}.op-per.on .cx{background:var(--papel);border-color:var(--papel)}
+.op-per.fixa{cursor:default}.op-per.fixa .cx{background:var(--texto-3);border-color:var(--texto-3)}
+.op-per .origem{font:800 8px/1 var(--font-sans);letter-spacing:.06em;color:var(--texto-3);border:1px dashed var(--texto-3);padding:2px 3px}
+.op-per.grau .cx{background:var(--pe);border-color:var(--pe)}
+.op-per:disabled{opacity:.35;cursor:not-allowed}
+.op-per:focus-visible{outline:2px solid var(--foco);outline-offset:-1px}
+/* revisão */
+.op-rev{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:var(--space-3) var(--space-4);align-items:start}
+.op-rev-bloco{padding:8px 10px;border:1px solid var(--linha-forte);background:rgba(27,27,30,.7)}
+.op-rev-bloco h4{display:flex;align-items:center;margin:0 0 6px;font:800 11px/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--papel)}
+.op-rev-bloco h4 .op-link{margin-left:auto;font-size:11px;padding:2px 0}
+.op-rev-bloco p,.op-rev-bloco li{margin:0;font:400 12.5px/17px var(--font-sans);color:var(--texto-2)}
+.op-rev-bloco b{color:var(--texto)}
+.op-rev-bloco ul{list-style:none;margin:0;padding:0}
+.op-rev-atr{display:flex;justify-content:space-between;text-align:center}
+.op-rev-atr div{font:700 10px/1 var(--font-display);color:var(--texto-2)}
+.op-rev-atr div b{display:block;font:800 22px/1.1 var(--font-sans);color:var(--texto)}
+.op-rev-rec{display:flex;justify-content:space-between;font:800 18px/1 var(--font-sans);font-variant-numeric:tabular-nums}
+.op-rev-rec small{display:block;font:800 10px/1.4 var(--font-display);letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){.op-passo{transition:none}}
+
+/* ---------- Tela (layout no aparelho) ---------- */
+.op-onb .view { padding: 0; }
+.op-onb .op-onb-cab { padding: calc(6px + var(--area-topo)) var(--margem-dir) 6px var(--margem-esq); }
+.op-onb .op-onb-corpo { padding: var(--space-6) var(--margem-dir) var(--space-4) var(--margem-esq); }
+.op-onb .op-onb-rod { padding: 6px var(--margem-dir) calc(6px + var(--area-baixo)) var(--margem-esq); }
+.op-onb .op-onb-rod .falta { min-width: 0; }
+/* Passo completo: mensagem e check em verde. */
+.op-onb { --ok: #7cc68a; }
+.op-onb .op-onb-rod .falta.ok { color: var(--ok); }
+.op-onb .op-onb-rod .marca-ok { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* Voltar no primeiro passo: desabilitado e com cara de desabilitado. */
+.op-onb .op-onb-rod .op-btn2:disabled { opacity: .35; cursor: not-allowed; pointer-events: none; }
+.op-onb .op-veu { z-index: 20; }
+.op-onb .op-toast { bottom: calc(64px + var(--area-baixo)); }
+.op-onb select.op-sel { width: 100%; max-width: 420px; }
+.op-onb .op-sel option:disabled { color: var(--texto-3); }
+.op-onb .op-campo2 input, .op-onb .op-campo2 textarea { min-height: 36px; }
+.op-onb .op-campo2 textarea { min-height: 52px; }
+.op-onb .op-seg button { padding: 0 8px; }
+.op-onb .op-seg.quebra { flex-wrap: wrap; }
+.op-onb .op-seg.quebra button { flex: 1 0 auto; border-bottom: 1px solid var(--linha-forte); }
+.op-onb .op-seg.fixo { flex: none; }
+.op-onb .papel { color: var(--papel); }
+.op-onb .branco { color: var(--texto); }
+.op-onb em.erro, .op-onb b.falta { color: var(--acento-texto); }
+/* .op-menus .erro (caixa de erro dos menus) não vale aqui. */
+.op-onb .op-onb-rod .falta.erro, .op-onb em.erro { border: 0; padding: 0; margin: 0; font: inherit; }
+.op-onb .op-onb-rod .falta.erro { font: 600 13px/16px var(--font-sans); color: var(--acento-texto); }
+.op-onb em { font-style: normal; }
+.op-onb .op-maquina.nota { margin: 10px 0 0; font-size: 12px; line-height: 16px; }
+.op-onb .op-titulo-passo.menor { font-size: 14px; margin-top: var(--space-4); }
+.op-onb .op-prog-lista li .o small.san { color: var(--san); }
+.op-onb .op-prog-lista li .o .par-sel { display: flex; gap: 6px; flex-wrap: wrap; }
+.op-onb .op-prog-lista li .o .par-sel .op-sel { width: auto; flex: 1 1 160px; }
+
+/* Passos completos no dourado da tela de Habilidades (o mesmo do PE). */
+.op-onb .op-passo.feito { color: var(--pe); }
+.op-onb .op-passo.feito .n { background: var(--pe); border-color: var(--pe); color: var(--tinta); box-shadow: 0 0 0 3px rgba(232, 184, 74, 0.14); }
+
+/* Fade em cima e/ou embaixo do container que rola, só do lado em que ainda há o que rolar. */
+.op-onb .op-onb-corpo, .onb-conceito .campos { --fade-v: 24px; }
+.onb-conceito .campos.fade-ini { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); }
+.onb-conceito .campos.fade-fim { -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); }
+.onb-conceito .campos.fade-ini.fade-fim {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+}
+.op-onb .op-onb-corpo.fade-ini { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); }
+.op-onb .op-onb-corpo.fade-fim { -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); }
+.op-onb .op-onb-corpo.fade-ini.fade-fim {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+}
+
+/* Retrato do onboarding (mesma moldura da ficha). */
+.op-onb .op-retrato { width: 132px; }
+.op-onb .op-retrato .vazio-onb {
+  position: absolute; inset: 9% 9%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  color: var(--texto-3); text-align: center;
+}
+.op-onb .op-retrato .vazio-onb svg { width: 40%; fill: currentColor; opacity: .55; }
+.op-onb label.op-retrato:hover .vazio-onb svg, .op-onb label.op-retrato:focus-visible .vazio-onb svg { opacity: .8; }
+.op-onb .op-retrato .vazio-onb small { max-width: 78%; font: 400 10px/13px var(--font-maquina); letter-spacing: .06em; text-transform: uppercase; color: var(--texto-2); }
+.op-onb label.op-retrato:hover .vazio-onb small, .op-onb label.op-retrato:focus-visible .vazio-onb small { color: var(--texto); }
+
+/* 1 · Conceito */
+.onb-conceito { display: grid; grid-template-columns: var(--retrato-w) minmax(0, 1fr); gap: var(--space-4); align-items: start; --retrato-w: 176px; }
+/* Conceito: o miolo não rola; a coluna dos campos rola sozinha e o retrato fica parado. */
+.op-onb .op-onb-corpo.so-campos { overflow: hidden; display: flex; flex-direction: column; padding-bottom: 0; }
+.op-onb .so-campos > .onb-conceito { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.onb-conceito .campos {
+  height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px var(--space-4) 6px;
+  scrollbar-width: thin; scrollbar-color: var(--linha-forte) transparent;
+}
+.onb-conceito .nome-retrato {
+  width: var(--retrato-w); margin: 8px 0 0; text-align: center; font-size: 15px; line-height: 20px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.op-onb .onb-conceito .op-retrato { width: var(--retrato-w); }
+.onb-conceito .dica-nex { min-height: 52px; align-items: center; }
+.onb-conceito .legenda { margin: 6px 0 0; font-size: 11px; line-height: 14px; text-align: center; color: var(--texto-3); }
+.onb-conceito .campos { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.onb-conceito .linha-2 { display: grid; grid-template-columns: 3fr 2fr; gap: 10px; }
+.onb-conceito .linha-2.iguais { grid-template-columns: 1fr 1fr; margin-top: 8px; }
+.onb-conceito .rot-nex { display: flex; gap: 8px; align-items: center; }
+.onb-conceito .op-desc summary { cursor: pointer; padding: 6px 0; font: 800 12px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--papel); }
+.onb-conceito .op-desc summary:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.onb-conceito .linha-idade { display: grid; grid-template-columns: 130px 1fr; gap: 10px; margin: 6px 0 8px; }
+.onb-conceito .idade { display: flex; gap: 4px; }
+.onb-conceito .idade input { width: 56px; }
+.onb-conceito .idade .dado {
+  width: 36px; min-height: 36px; display: grid; place-items: center; flex: none;
+  border: 1px solid var(--linha-forte); background: var(--fundo-100); color: var(--texto-2); cursor: pointer;
+}
+.onb-conceito .idade .dado svg { width: 22px; height: 22px; }
+.onb-conceito .idade .dado:hover { color: var(--texto); border-color: var(--texto-3); }
+.onb-conceito .idade .dado:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+
+/* NEX: slider de 0 a 100, de 5 em 5 (o fim é 99%). */
+.onb-nex { display: flex; align-items: center; gap: 14px; }
+.onb-nex .valor { flex: none; min-width: 58px; font: 800 24px/1 var(--font-display); color: var(--papel); }
+.onb-nex .trilho { flex: 1; min-width: 0; padding-top: 4px; }
+.op-onb .op-campo2 .onb-nex input[type='range'] {
+  border: 0; padding: 0; min-height: 0; box-shadow: none;
+  width: 100%; height: 26px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none;
+}
+.onb-nex input[type='range']::-webkit-slider-runnable-track {
+  height: 4px; background: linear-gradient(to right, var(--papel) var(--p), var(--linha-forte) var(--p));
+}
+.onb-nex input[type='range']::-moz-range-track { height: 4px; background: var(--linha-forte); }
+.onb-nex input[type='range']::-moz-range-progress { height: 4px; background: var(--papel); }
+.onb-nex input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; transform: rotate(45deg);
+  background: var(--papel); border: 2px solid var(--fundo-000); box-shadow: 0 0 0 1px var(--papel);
+}
+.onb-nex input[type='range']::-moz-range-thumb {
+  width: 14px; height: 14px; transform: rotate(45deg); border-radius: 0;
+  background: var(--papel); border: 2px solid var(--fundo-000); box-shadow: 0 0 0 1px var(--papel);
+}
+.onb-nex input[type='range']:focus-visible { outline: 2px solid var(--foco); outline-offset: 4px; }
+.onb-nex .marcas { display: flex; justify-content: space-between; margin-top: 2px; padding: 0 2px; font: 400 10px/1 var(--font-maquina); color: var(--texto-3); }
+.onb-conceito .tracos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+/* 2 · Atributos */
+/* O passo ocupa a altura toda: a regra ("Todos começam em 1…") fica no pé da área. */
+.onb-atributos { min-height: 100%; display: flex; flex-direction: column; }
+.onb-atributos .regra { margin: auto 0 0; padding-top: var(--space-2); text-align: center; color: var(--texto-2); font-size: 13px; line-height: 18px; }
+.onb-atributos .regra b { color: var(--texto); }
+.onb-atributos .nota { text-align: center; }
+
+/* "X pontos restantes para atribuir", centralizado no topo. O número tem largura fixa: a troca
+   de dígito (ou a animação) não empurra o texto. */
+.onb-restantes { margin: 0 0 var(--space-3); text-align: center; font: 600 15px/22px var(--font-sans); color: var(--texto-2); }
+.onb-restantes .onb-num { width: 1.1em; text-align: center; font: 800 22px/22px var(--font-display); color: var(--papel); }
+.onb-restantes.neg, .onb-restantes.neg .onb-num { color: var(--acento-texto); }
+
+/* Número que troca com a mesma animação do total da Defesa na ficha (op-def: cresce e volta). */
+.onb-num { display: inline-block; font-variant-numeric: tabular-nums; }
+.onb-num.desce, .onb-num.sobe { animation: op-def .4s ease-out; }
+
+/* Cada atributo num card compacto; o fundo do número é a silhueta de um d20 em cinza claro. */
+.op-onb .onb-atributos .op-atrs { gap: var(--space-2); }
+.op-onb .onb-atr { gap: 4px; padding: var(--space-2); border: 1px solid var(--linha-forte); background: rgba(18, 18, 20, .7); }
+.op-onb .onb-atr.max { border-color: var(--pe); box-shadow: inset 0 0 0 1px rgba(232, 184, 74, .25); }
+.op-onb .onb-atr.zero { border-color: var(--linha); }
+.onb-atr .dado { position: relative; width: 58px; height: 58px; display: grid; place-items: center; }
+/* O d20 passa da caixa (que segura a altura do card) para ficar maior sem empurrar o resto. */
+.onb-atr .dado .d20 { position: absolute; inset: -11px; width: calc(100% + 22px); height: calc(100% + 22px); opacity: .45; pointer-events: none; }
+.onb-atr .dado .d20 .c { fill: #34322e; stroke: #d9d5cc; stroke-width: 1; stroke-linejoin: round; }
+.onb-atr .dado .d20 .f { fill: #d9d5cc; opacity: .12; }
+.onb-atr .dado .d20 .l { fill: none; stroke: #d9d5cc; stroke-width: .6; stroke-linejoin: round; opacity: .8; }
+.onb-atr .dado .onb-num { position: relative; margin-top: -4px; font: 800 24px/1 var(--font-sans); color: var(--texto); text-shadow: 0 1px 6px rgba(0, 0, 0, .7); }
+.onb-atr .dado span { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font: 800 10px/1 var(--font-display); letter-spacing: .06em; color: var(--texto-2); text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
+.onb-atr.zero .dado .d20 { opacity: .25; }
+.onb-atr.zero .dado .onb-num { color: var(--texto-3); }
+.onb-atr.max .dado .d20 { opacity: .7; }
+.onb-atr.max .dado .d20 .c, .onb-atr.max .dado .d20 .l { stroke: var(--papel); }
+.op-onb .onb-atr .ctl { margin-top: 14px; }
+/* Espaço para o d20 maior não encostar na borda do card. */
+.op-onb .onb-atr .dado { margin-top: 10px; }
+.op-onb .onb-atr .ctl button { width: 36px; height: 30px; }
+/* Respiro entre os botões, o nome e a descrição. */
+.op-onb .onb-atr .nome { margin-top: 6px; }
+.op-onb .onb-atr .ef { margin-top: 2px; }
+.op-onb .onb-atr .ef { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+
+/* Aumentos por NEX numa linha só. */
+.onb-aumentos { display: flex; align-items: center; justify-content: center; gap: var(--space-2) var(--space-3); flex-wrap: wrap; margin-top: var(--space-3); }
+.onb-aumentos .rot { font: 800 11px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--papel); }
+.onb-aumentos .aum { display: flex; align-items: center; gap: 6px; }
+.onb-aumentos .aum b { font: 800 13px/1 var(--font-display); color: var(--texto-2); }
+.op-onb .onb-aumentos select.op-sel { width: 78px; min-height: 30px; padding-top: 0; padding-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .onb-num.desce, .onb-num.sobe { animation: none; } }
+html[data-movimento='sim'] .onb-num.desce, html[data-movimento='sim'] .onb-num.sobe { animation: none; }
+
+/* 3 · Origem */
+.onb-origem { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 14px; align-items: start; }
+/* Origem: a pesquisa fica presa em cima e só a grade rola (como os Detalhes dos rituais). */
+.op-onb .so-campos > .onb-origem { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; margin-bottom: var(--space-4); }
+.onb-origem .coluna-lista { display: flex; flex-direction: column; min-height: 0; }
+.onb-origem .barra {
+  position: relative; z-index: 1; flex: none; display: flex; gap: 8px; padding-bottom: 8px;
+  border-bottom: 1px solid rgba(236, 231, 221, calc(var(--p, 0) * 0.12));
+  box-shadow: 0 6px 14px rgba(0, 0, 0, calc(var(--p, 0) * 0.45));
+}
+.onb-origem .barra::before { content: ''; position: absolute; inset: -6px -6px 0; z-index: -1; background: rgb(20, 20, 22); opacity: var(--p, 0); pointer-events: none; }
+.onb-origem .coluna-lista > .op-cards {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start;
+  padding: 8px 8px var(--space-4) 0; scrollbar-width: thin; scrollbar-color: var(--linha-forte) transparent; --fade-v: 24px;
+}
+/* Em cima quem marca a rolagem é a sombra da barra; embaixo, o fade quando ainda há origens. */
+.onb-origem .coluna-lista > .op-cards.fade-fim { -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); }
+.onb-origem .barra .op-btn2 { min-height: 34px; white-space: nowrap; }
+.op-onb .op-cards.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.onb-origem .painel { height: 100%; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--linha-forte) transparent; }
+.onb-origem .painel p { margin-bottom: 6px; }
+.onb-origem .painel .efeito { margin-top: 2px; }
+.onb-origem .painel .direita { margin-left: auto; }
+.onb-origem .painel .extra { margin-top: 8px; gap: 6px; }
+.onb-origem .painel .extra > span { display: flex; gap: 6px; align-items: center; }
+.onb-origem .painel small { font: 400 11.5px/15px var(--font-sans); color: var(--texto-2); }
+
+/* 4 · Classe */
+.onb-classe .op-card .grande { font-size: 17px; line-height: 20px; }
+/* Cards de classe do mesmo tamanho. */
+.onb-classe > .op-cards { grid-auto-rows: 1fr; align-items: stretch; }
+.onb-classe > .op-cards > .op-card { height: 100%; justify-content: flex-start; gap: 6px; }
+/* PV · PE · SAN numa linha de tabela, separados por linhas verticais. */
+.onb-classe .tab-rec { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 4px; border: 1px solid var(--linha); }
+.onb-classe .tab-rec > span { display: grid; justify-items: center; gap: 3px; padding: 6px 4px; font: 800 18px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.onb-classe .tab-rec > span + span { border-left: 1px solid var(--linha); }
+.onb-classe .tab-rec small { font: 800 10px/1 var(--font-display); letter-spacing: .08em; }
+.onb-classe .tab-rec .pv { color: var(--pv); }
+.onb-classe .tab-rec .pe { color: var(--pe); }
+.onb-classe .tab-rec .san { color: var(--san); }
+.onb-classe .op-card .no-nex { margin-bottom: 4px; color: var(--texto-3); font: 400 10.5px/1 var(--font-maquina); text-align: center; }
+.onb-classe .op-card .sec { display: grid; gap: 2px; }
+.onb-classe .op-card .sec > b { font: 800 9.5px/1.2 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--papel); }
+.onb-classe .op-card .sec p { color: var(--texto-2); }
+.onb-classe .op-card.fixo { max-width: 420px; cursor: default; }
+.onb-rituais { flex-wrap: wrap; overflow: visible; }
+.onb-rituais .op-chip small { font-size: 10px; opacity: .8; }
+.onb-rituais .op-chip:disabled { opacity: .35; cursor: not-allowed; }
+
+/* 5 · Perícias */
+.onb-pericias .topo { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.onb-pericias .conta { font-size: 12px; line-height: 16px; }
+.onb-pericias .pares { display: flex; gap: 16px; margin-bottom: 8px; flex-wrap: wrap; }
+.onb-pericias .op-per.fixa { opacity: 1; }
+.onb-pericias .profissao { max-width: 300px; margin-top: 8px; }
+
+/* 6 · Revisão */
+.op-onb .op-rev .op-retrato { width: 150px; }
+.op-onb .op-rev .nome { margin-top: 8px; font-size: 17px; }
+.op-onb .op-rev .sub { margin: 2px 0 0; font-size: 11px; line-height: 14px; }
+.op-onb .op-rev .coluna { display: grid; gap: 10px; min-width: 0; }
+.op-onb .op-rev .conceito { font-style: italic; }
+.op-onb .op-rev .tag-h { margin-left: 8px; }
+.op-onb .op-rev .calc { margin-top: 6px; }
+.op-onb .op-rev .rituais { margin-top: 4px; }
+.op-onb .op-rev-rec .pv { color: var(--pv); }
+.op-onb .op-rev-rec .san { color: var(--san); }
+.op-onb .op-rev-rec .pe { color: var(--pe); }
+
+/* Telas mais baixas (iPhone SE e afins): passos só com o número do atual + nome. */
+@media (max-height: 380px) {
+  .onb-atr .dado { width: 46px; height: 46px; }
+  .onb-atr .dado .d20 { inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); }
+  .op-onb .onb-atr .dado { margin-top: 7px; }
+  .onb-restantes { line-height: 18px; }
+  .onb-restantes .onb-num { font-size: 19px; line-height: 18px; }
+  .onb-atr .dado .onb-num { font-size: 20px; }
+  .onb-atr .dado span { bottom: 2px; }
+  .op-onb .onb-atr { padding: 6px var(--space-2); }
+  .op-onb .onb-atr .ctl { margin-top: 8px; }
+  .op-onb .onb-atr .nome { margin-top: 4px; }
+  .onb-atributos .regra { padding-top: 4px; }
+}
+@media (max-height: 380px) {
+  .onb-conceito { --retrato-w: 160px; }
+  .onb-restantes { margin-bottom: 6px; }
+  .onb-aumentos { margin-top: var(--space-2); }
+}
+@media (max-width: 760px) {
+  .onb-conceito { --retrato-w: 150px; }
+  .onb-aumentos { gap: var(--space-2); }
+  .onb-aumentos .rot { font-size: 10px; }
+  .op-onb .onb-aumentos select.op-sel { width: 72px; }
+  .op-onb .op-passo:not([aria-current]) .t { display: none; }
+  .op-onb .op-passos li:has([aria-current]) { flex: 0 0 auto; }
+  .op-onb .op-cards.tres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .op-onb .op-per-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .op-onb .op-rev { grid-template-columns: 120px minmax(0, 1fr); }
+  .op-onb .op-rev > .coluna:last-child { grid-column: 2; }
+  .op-onb .op-rev .op-retrato { width: 120px; }
+}
+
+/* d20 do botão de sortear a idade (mesmo desenho do "Rolar" das perícias). */
+.onb-conceito .idade .dado .d20-c { fill: var(--fundo-200); stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.onb-conceito .idade .dado .d20-f { fill: currentColor; opacity: .18; }
+.onb-conceito .idade .dado .d20-l { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; opacity: .8; }
+
+/* Dica do slider de NEX: o losango vai e volta na horizontal uma vez ao abrir a tela. */
+@keyframes onb-nex-balanca {
+  0%, 55%, 100% { transform: translateX(0) rotate(45deg); }
+  15% { transform: translateX(14px) rotate(45deg); }
+  30% { transform: translateX(-4px) rotate(45deg); }
+  42% { transform: translateX(6px) rotate(45deg); }
+}
+@keyframes onb-nex-brilho {
+  0%, 55%, 100% { box-shadow: 0 0 0 1px var(--papel); }
+  15% { box-shadow: 0 0 0 1px var(--papel), 0 0 12px 2px rgba(236, 231, 221, .45); }
+}
+.onb-nex input[type='range'].dica::-webkit-slider-thumb { animation: onb-nex-balanca 2.4s ease-in-out 1, onb-nex-brilho 2.4s ease-in-out 1; }
+.onb-nex input[type='range'].dica::-moz-range-thumb { animation: onb-nex-balanca 2.4s ease-in-out 1, onb-nex-brilho 2.4s ease-in-out 1; }
+/* Cada pseudo-elemento em sua regra: um seletor desconhecido invalidaria a regra inteira. */
+@media (prefers-reduced-motion: reduce) {
+  .onb-nex input[type='range'].dica::-webkit-slider-thumb { animation: none; }
+  .onb-nex input[type='range'].dica::-moz-range-thumb { animation: none; }
+}
+html[data-movimento='sim'] .onb-nex input[type='range'].dica::-webkit-slider-thumb { animation: none; }
+html[data-movimento='sim'] .onb-nex input[type='range'].dica::-moz-range-thumb { animation: none; }
+
+/* Atributos: botão "Perícias" no canto superior direito e o painel com a tabela. */
+.onb-atributos { position: relative; }
+.op-onb .onb-ver-pericias { position: absolute; top: -2px; right: 0; min-height: 30px; padding: 0 12px; font-size: 11px; z-index: 1; }
+/* Popup com a lista de Perícias da ficha (mesmo componente), com altura própria para a lista rolar. */
+.op-onb .op-tray.pericias { width: min(380px, calc(100vw - 48px)); }
+.op-onb .op-tray.pericias .corpo { padding: 0; }
+.onb-popup-pericias { height: min(300px, calc(100dvh - 90px)); }
+.onb-popup-pericias .op-pericias { height: 100%; }
+/* O cabeçalho da lista usa .cab, como o da bandeja: refaz a grade da ficha aqui dentro. */
+.op-onb .op-tray .onb-popup-pericias .op-pericias .cab {
+  display: grid; grid-template-columns: 1fr 40px var(--toque); gap: 0 var(--space-2); align-items: center;
+  padding: var(--space-2) calc(22px + 0px) var(--space-1) var(--space-3); border-bottom: 0;
+}
+/* O título já está na bandeja. */
+.onb-popup-pericias .op-pericias .op-faixa { display: none; }
+/* Popup de perícias: cabeçalho sem a linha de baixo. */
+.op-onb .op-tray.pericias > .cab { border-bottom: 0; }
+/* A lista cobre o filete interno da bandeja no corpo; sobrava só em volta do título. Sem o filete aqui. */
+.op-onb .op-tray.pericias { box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }

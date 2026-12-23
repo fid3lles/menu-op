@@ -8,7 +8,7 @@ import {
   definirFichaDasMidias,
   migrarMidiasSemFicha,
 } from '@/lib/midiaStorage'
-import { carregarRetratoUrl } from '@/lib/retratoStorage'
+import { carregarRetratoUrl, salvarRetratoDaFicha } from '@/lib/retratoStorage'
 import type { Character } from '@/types/character'
 import { useCharacterStore } from './characterStore'
 
@@ -157,10 +157,17 @@ export function fecharFicha() {
   definirFichaDasMidias(null)
 }
 
-/** Guarda uma ficha nova, sempre com id novo (MN-03), e a abre. */
-export async function criarFicha(base: Character): Promise<string> {
+/** Guarda uma ficha nova, sempre com id novo (MN-03), e a abre. O retrato (onboarding) vai junto. */
+export async function criarFicha(base: Character, retrato?: Blob | null): Promise<string> {
   const c: Character = { ...base, id: crypto.randomUUID(), criadoEm: agora(), atualizadoEm: agora() }
   await gravarJson(chFicha(c.id), c)
+  if (retrato) {
+    try {
+      await salvarRetratoDaFicha(c.id, retrato)
+    } catch {
+      // Sem espaço/sem IndexedDB: a ficha abre sem o retrato.
+    }
+  }
   useFichas.setState((s) => ({ novas: [...s.novas, c.id] }))
   definirLista([...useFichas.getState().lista, resumoDe(c)])
   await abrirFicha(c.id)

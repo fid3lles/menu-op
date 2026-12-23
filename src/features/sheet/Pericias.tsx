@@ -13,6 +13,8 @@ interface Props {
   onRolar: (id: PericiaId) => void
   /** Novo bônus total (treinamento + bônus); quem chama guarda a diferença como bônus fixo. */
   onMudar?: (id: PericiaId, total: number) => void
+  /** Esconde a coluna Bônus (popup de perícias da criação de ficha). */
+  semBonus?: boolean
 }
 
 const formatarBonus = (v: number) => (v > 0 ? `+${v}` : `${v}`)
@@ -25,7 +27,7 @@ function reiniciarClasse(el: Element, classe: string) {
 }
 
 /** Lista rolável das 28 perícias com bônus total e botão de d20. Só a lista rola. */
-export function Pericias({ character, editando, onRolar, onMudar }: Props) {
+export function Pericias({ character, editando, onRolar, onMudar, semBonus }: Props) {
   const barra = useBarraDePincel()
 
   function clicar(e: MouseEvent<HTMLButtonElement>, id: PericiaId) {
@@ -34,12 +36,12 @@ export function Pericias({ character, editando, onRolar, onMudar }: Props) {
   }
 
   return (
-    <section className="op-pericias" aria-label="Perícias">
+    <section className={`op-pericias${semBonus ? ' sem-bonus' : ''}`} aria-label="Perícias">
       <div className="op-faixa">Perícias</div>
       <div className="cab" aria-hidden="true">
         <span>Perícia</span>
         <span>Atrib.</span>
-        <span>Bônus</span>
+        {!semBonus && <span>Bônus</span>}
         <span>Rolar</span>
       </div>
       <div className="corpo">
@@ -63,7 +65,7 @@ export function Pericias({ character, editando, onRolar, onMudar }: Props) {
                   )}
                 </span>
                 <span className="atr">{ATRIBUTOS[def.atributo].sigla}</span>
-                {editando ? (
+                {semBonus ? null : editando ? (
                   <CampoNumero
                     className="bonus editavel"
                     valor={grau + bonus}
