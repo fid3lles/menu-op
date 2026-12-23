@@ -19,7 +19,10 @@ function soWoff2(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
+// `--mode pages`: versão do GitHub Pages, servida em https://fid3lles.github.io/menu-op/
+// (por isso o `base`), com o app travado num quadro de 956×412 (src/lib/quadroPages.ts).
+export default defineConfig(({ mode }) => ({
+  base: mode === 'pages' ? '/menu-op/' : '/',
   plugins: [soWoff2(), react(), tailwindcss()],
   resolve: {
     alias: {
@@ -34,4 +37,4 @@ export default defineConfig({
     // Permite abrir no celular pela rede local (http://IP-DO-PC:5173)
     host: true,
   },
-})
+}))

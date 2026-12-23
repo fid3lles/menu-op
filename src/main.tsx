@@ -14,13 +14,17 @@ import '@fontsource/cinzel-decorative/900.css'
 import App from './App.tsx'
 import './index.css'
 import { iniciarAreasSegurasIos, iniciarTelaCheiaNativa } from './lib/plataforma'
+import { montarQuadroPages } from './lib/quadroPages'
 
-// App nativo: sem barra de status nem de navegação (MB-04).
-iniciarTelaCheiaNativa()
-iniciarAreasSegurasIos()
+// GitHub Pages: a página de fora só mostra o quadro de 956×412; o app monta dentro dele.
+if (!montarQuadroPages()) {
+  // App nativo: sem barra de status nem de navegação (MB-04).
+  iniciarTelaCheiaNativa()
+  iniciarAreasSegurasIos()
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+}
