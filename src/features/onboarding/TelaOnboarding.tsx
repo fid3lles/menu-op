@@ -25,9 +25,14 @@ export interface PropsPasso {
   mudar: Mudar
   avisar: (texto: string) => void
   irPara: (passo: number) => void
-  /** Abre (ou fecha, com null) um painel sobre o véu. */
-  bandeja: (painel: ReactNode | null) => void
+  /**
+   * Abre (ou fecha, com null) um painel sobre o véu. Uma função recebe o rascunho atual e é
+   * chamada de novo a cada mudança (painéis de escolha que mostram o que já foi escolhido).
+   */
+  bandeja: (painel: Painel | null) => void
 }
+
+export type Painel = ReactNode | ((s: Estado) => ReactNode)
 
 export interface Retrato {
   arquivo: File
@@ -44,7 +49,9 @@ export function TelaOnboarding({ onSair }: Props) {
   const [s, setS] = useState<Estado>(novoEstado)
   const [passo, setPasso] = useState(0)
   const [retrato, setRetrato] = useState<Retrato | null>(null)
-  const [bandeja, setBandeja] = useState<ReactNode | null>(null)
+  const [bandeja, setBandeja] = useState<Painel | null>(null)
+  // Embrulhado: o useState trataria uma função como atualizador.
+  const abrirBandeja = useCallback((p: Painel | null) => setBandeja(() => p), [])
   const [aviso, setAviso] = useState<string | null>(null)
   const [criando, setCriando] = useState(false)
   // A dica do slider de NEX só anima na primeira vez que o Conceito aparece.
@@ -146,7 +153,7 @@ export function TelaOnboarding({ onSair }: Props) {
         : 'Tudo certo neste passo')
   const bloqueado = !!faltaAqui || incompleto >= 0 || criando
 
-  const props: PropsPasso = { s, mudar, avisar, irPara, bandeja: setBandeja }
+  const props: PropsPasso = { s, mudar, avisar, irPara, bandeja: abrirBandeja }
   return (
     <div className="op-menus op-onb">
       <div className="op-fundo" aria-hidden="true">
@@ -181,7 +188,7 @@ export function TelaOnboarding({ onSair }: Props) {
 
         {/* No Conceito e na Origem quem rola é só a lista (retrato/pesquisa ficam parados); nos outros, o miolo. */}
         <div
-          className={`op-onb-corpo ${passo === 0 || passo === 2 ? 'so-campos' : fade}`}
+          className={`op-onb-corpo ${passo === 0 || passo === 2 || passo === 3 ? 'so-campos' : fade}`}
           ref={corpo}
           onScroll={medir}
           onClick={() => requestAnimationFrame(medir)}
@@ -213,7 +220,7 @@ export function TelaOnboarding({ onSair }: Props) {
       </div>
 
       <div className={`op-veu${bandeja ? ' on' : ''}`} onClick={fechar} />
-      {bandeja}
+      {typeof bandeja === 'function' ? bandeja(s) : bandeja}
       <div className={`op-toast${aviso ? ' on' : ''}`} role="status">
         {aviso}
       </div>

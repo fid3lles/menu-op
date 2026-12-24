@@ -107,7 +107,14 @@ export const novoEstado = (): Estado => ({
 export const origemDe = (id: string | null) => ORIGENS.find((o) => o.id === id)
 export const classeLivro = (id: string | null): Classe | undefined => CLASSES.find((c) => c.id === id)
 export const nomePericia = (id: PericiaId) => PERICIAS.find((p) => p.id === id)?.nome ?? id
-export const ritualDe = (id: string): RitualCatalogo | undefined => CATALOGO_RITUAIS.find((r) => r.catalogoId === id)
+/**
+ * Rituais da criação guardados como `catalogoId`, ou `catalogoId@elemento` nos de elemento à
+ * escolha (Amaldiçoar Arma…).
+ */
+export const idRitual = (catalogoId: string, elemento?: ElementoRitual) => (elemento ? `${catalogoId}@${elemento}` : catalogoId)
+export const catalogoIdDe = (id: string) => id.split('@')[0]
+const elementoDe = (id: string) => id.split('@')[1] as ElementoRitual | undefined
+export const ritualDe = (id: string): RitualCatalogo | undefined => CATALOGO_RITUAIS.find((r) => r.catalogoId === catalogoIdDe(id))
 export const paranormalDe = (nome: string): PoderParanormal | undefined => PODERES_PARANORMAIS.find((p) => p.nome === nome)
 
 /* ---------- Valores calculados ---------- */
@@ -153,10 +160,15 @@ export function vagasParanormais(s: Estado): Vaga[] {
 const transcenderes = (s: Estado) => vagasPoder(s).filter((x) => s.pod[x] === 'Transcender').length
 const paranormaisEscolhidos = (s: Estado) => vagasParanormais(s).map((v) => s.par[v]).filter(Boolean)
 
-/** Rituais de progressão do Ocultista: 1 por NEX acima de 5%. */
+/**
+ * Rituais de progressão do Ocultista: 1 por NEX acima de 5%. `ritNex` é posicional: o índice i é o
+ * ritual do NEX 10% + 5%·i (vazio = ainda não escolhido).
+ */
 export const nRitNex = (s: Estado) => (s.nex > 5 && s.classe === 'ocultista' ? niveis(s.nex) - 1 : 0)
 /** Maior círculo que o Ocultista lança no NEX (2º em 25%, 3º em 55%, 4º em 85%). */
 export const circuloMax = (nex: number) => (nex >= 85 ? 4 : nex >= 55 ? 3 : nex >= 25 ? 2 : 1)
+/** NEX em que o Ocultista ganha o ritual de progressão de índice i (o último é o do NEX 99%). */
+export const nexDoRitual = (i: number) => Math.min(99, 10 + 5 * i)
 /** Círculo máximo do Aprender Ritual (1º; 2º em 45%; 3º em 75%). */
 export const circuloAprender = (nex: number) => (nex >= 75 ? 3 : nex >= 45 ? 2 : 1)
 
@@ -379,23 +391,10 @@ export function falta(s: Estado, passo: number): string | null {
       const nome = s.pod[v]
       const rot = v === 'vers' ? 'a Versatilidade (NEX 50%)' : `o poder de classe do NEX ${v}%`
       if (!nome) return `Escolha ${rot}`
-      if (nome.startsWith('trilha:')) continue
-      const poder = poderesClasse(s).find((p) => p.nome === nome)
-      const fp = faltaPrereq(s, poder?.prereq, v)
-      if (fp) return `${nome} requer ${fp}`
-      if (nome === 'Transcender') {
-        if (!s.par[v]) return `Escolha o poder paranormal do Transcender (${v === 'vers' ? '50' : v}%)`
-        const p = faltaPar(s, v)
-        if (p) return p
-      }
-      if (nome === 'Treinamento em Perícia') {
-        const t = s.treino[v] ?? ['', '']
-        if (!t[0] || !t[1] || t[0] === t[1]) return `Treinamento em Perícia (${v === 'vers' ? '50' : v}%): escolha 2 perícias`
-      }
+      const p = pendenciaVaga(s, v)
+      if (p) return p
     }
-    const rn = nRitNex(s) - s.ritNex.length
-    if (rn > 0) return `Faltam ${plural(rn, 'ritual', 'rituais')} de progressão`
-    if (rn < 0) return `Passou ${plural(-rn, 'ritual', 'rituais')} de progressão`
+    for (let i = 0; i < nRitNex(s); i++) if (!s.ritNex[i]) return `Escolha o ritual do NEX ${nexDoRitual(i)}%`
     return null
   }
   if (passo === 4) {
@@ -424,6 +423,25 @@ export function falta(s: Estado, passo: number): string | null {
         return `${poder!.nome} requer treinado em ${pr.uma.map(nomePericia).join(' ou ')}`
     }
     return null
+  }
+  return null
+}
+
+/** O que falta num poder já escolhido na vaga (pré-requisito, complemento), ou null. */
+export function pendenciaVaga(s: Estado, v: Vaga): string | null {
+  const nome = s.pod[v]
+  if (!nome || nome.startsWith('trilha:')) return null
+  const poder = poderesClasse(s).find((p) => p.nome === nome)
+  const fp = faltaPrereq(s, poder?.prereq, v)
+  if (fp) return `${nome} requer ${fp}`
+  if (nome === 'Transcender') {
+    if (!s.par[v]) return `Escolha o poder paranormal do Transcender (${v === 'vers' ? '50' : v}%)`
+    const p = faltaPar(s, v)
+    if (p) return p
+  }
+  if (nome === 'Treinamento em Perícia') {
+    const t = s.treino[v] ?? ['', '']
+    if (!t[0] || !t[1] || t[0] === t[1]) return `Treinamento em Perícia (${v === 'vers' ? '50' : v}%): escolha 2 perícias`
   }
   return null
 }
@@ -465,7 +483,7 @@ export function mudarNex(s: Estado, nex: number): string | null {
   for (const obj of [s.pod, s.par, s.treino, s.aprender] as Record<string, unknown>[])
     for (const k of Object.keys(obj)) if (!vagas.has(k)) delete obj[k]
   if (nex < 10) s.trilha = ''
-  s.ritNex = s.ritNex.filter((id) => (ritualDe(id)?.circulo ?? 9) <= circuloMax(nex)).slice(0, nRitNex(s))
+  s.ritNex = s.ritNex.slice(0, nRitNex(s))
   if (nex < 35) s.per.g35 = []
   if (nex < 70) s.per.g70 = []
   return aviso
@@ -518,10 +536,10 @@ export const algoPreenchido = (s: Estado) => !!(s.nome.trim() || s.origem || s.c
 
 const slug = (t: string) => normalizar(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-function ritualFicha(id: string): RitualFicha | null {
+export function ritualFicha(id: string): RitualFicha | null {
   const c = ritualDe(id)
   if (!c) return null
-  return { ...structuredClone(c), id: crypto.randomUUID(), elemento: c.elementoEscolhido ? ELEMENTOS_ESCOLHA[0] : c.elemento }
+  return { ...structuredClone(c), id: crypto.randomUUID(), elemento: c.elementoEscolhido ? (elementoDe(id) ?? ELEMENTOS_ESCOLHA[0]) : c.elemento }
 }
 
 /** Habilidades escolhidas (as automáticas de origem, classe e trilha entram sozinhas pela ficha). */
@@ -555,7 +573,7 @@ export function habilidadesEscolhidas(s: Estado): HabilidadeFicha[] {
 
 /** Rituais da criação: os 3 iniciais, os de progressão e os do Aprender Ritual. */
 export function rituaisEscolhidos(s: Estado): string[] {
-  const ids = [...(s.classe === 'ocultista' && s.nex > 0 ? s.rituais : []), ...s.ritNex]
+  const ids = [...(s.classe === 'ocultista' && s.nex > 0 ? s.rituais : []), ...s.ritNex.filter(Boolean)]
   for (const v of vagasParanormais(s)) if (s.par[v] === 'Aprender Ritual' && s.aprender[v]) ids.push(s.aprender[v])
   return ids
 }

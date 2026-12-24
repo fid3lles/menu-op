@@ -313,6 +313,21 @@ html[data-movimento='sim'] .onb-num.desce, html[data-movimento='sim'] .onb-num.s
 /* 4 · Classe */
 .onb-classe .op-card .grande { font-size: 17px; line-height: 20px; }
 /* Cards de classe do mesmo tamanho. */
+/* Cards de classe numa faixa: cabem os três lado a lado; se não couberem (cada um tem no mínimo
+   230px), a faixa rola para o lado, com fade na ponta em que ainda há card. */
+.op-onb .onb-classe > .onb-classes {
+  grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(230px, 1fr);
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+  scrollbar-width: none; --fade-h: 28px;
+}
+.op-onb .onb-classe > .onb-classes::-webkit-scrollbar { display: none; }
+.op-onb .onb-classe > .onb-classes > .op-card { scroll-snap-align: start; }
+.op-onb .onb-classes.fade-ini { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-h)); mask-image: linear-gradient(to right, transparent, #000 var(--fade-h)); }
+.op-onb .onb-classes.fade-fim { -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--fade-h)); mask-image: linear-gradient(to left, transparent, #000 var(--fade-h)); }
+.op-onb .onb-classes.fade-ini.fade-fim {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-h), #000 calc(100% - var(--fade-h)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-h), #000 calc(100% - var(--fade-h)), transparent);
+}
 .onb-classe > .op-cards { grid-auto-rows: 1fr; align-items: stretch; }
 .onb-classe > .op-cards > .op-card { height: 100%; justify-content: flex-start; gap: 6px; }
 /* PV · PE · SAN numa linha de tabela, separados por linhas verticais. */
@@ -430,3 +445,152 @@ html[data-movimento='sim'] .onb-nex input[type='range'].dica::-moz-range-thumb {
 .op-onb .op-tray.pericias > .cab { border-bottom: 0; }
 /* A lista cobre o filete interno da bandeja no corpo; sobrava só em volta do título. Sem o filete aqui. */
 .op-onb .op-tray.pericias { box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }
+
+/* ---------- Classe: a faixa com as três e, escolhida, o card à direita com as escolhas à esquerda ---------- */
+.op-onb .so-campos > .onb-classe { flex: 1; min-height: 0; overflow-y: auto; margin-bottom: var(--space-4); }
+.op-onb .so-campos > .onb-classe.escolhida {
+  overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 250px; grid-template-rows: minmax(0, 1fr); gap: var(--space-4);
+}
+.onb-classe.escolhida .lado-escolhas {
+  min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 8px; --fade-v: 24px;
+  scrollbar-width: thin; scrollbar-color: var(--linha-forte) transparent;
+}
+.onb-classe.escolhida .lado-escolhas.fade-ini { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); }
+.onb-classe.escolhida .lado-escolhas.fade-fim { -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); }
+.onb-classe.escolhida .lado-escolhas.fade-ini.fade-fim {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+}
+.onb-classe.escolhida .primeiro { margin-top: 0; }
+.onb-classe.escolhida .sem-escolhas { color: var(--texto-2); }
+.onb-classe .op-card.escolhido { height: 100%; min-height: 0; cursor: default; gap: 8px; }
+/* O conteúdo rola por dentro, se precisar; o "Trocar classe" fica sempre visível embaixo. */
+.onb-classe .op-card.escolhido .conteudo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; scrollbar-width: none; }
+.onb-classe .op-card.escolhido .conteudo::-webkit-scrollbar { display: none; }
+.onb-classe .op-card.escolhido .conteudo { --fade-v: 18px; }
+.onb-classe .op-card.escolhido .conteudo.fade-ini { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); }
+.onb-classe .op-card.escolhido .conteudo.fade-fim { -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); }
+.onb-classe .op-card.escolhido .conteudo.fade-ini.fade-fim {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+}
+.onb-classe .op-card.escolhido .trocar { flex: none; min-height: 32px; font-size: 11px; }
+
+/* A troca de tela (View Transition): o card escolhido desliza; o resto faz um fade curto. */
+::view-transition-group(*) { animation-duration: .38s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+
+/* Dica "?" ao lado de "Progressão até NEX X%". */
+.onb-classe .com-dica { display: flex; align-items: center; gap: 8px; }
+.onb-dica { position: relative; display: inline-flex; align-items: center; align-self: center; line-height: 0; }
+.onb-dica-botao {
+  width: 22px; height: 22px; display: grid; place-items: center; padding: 0; margin: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--texto-3); cursor: pointer; flex: none;
+}
+.onb-dica-botao svg { width: 18px; height: 18px; display: block; }
+.onb-dica-botao:hover, .onb-dica-botao[aria-expanded='true'] { color: var(--papel); }
+.onb-dica-botao:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.onb-dica-texto {
+  position: absolute; top: calc(100% + 8px); left: -11px; z-index: 5; width: min(300px, 60vw); padding: 10px 12px;
+  background: rgb(26, 26, 29); border: 1px solid var(--linha-forte); box-shadow: 0 8px 20px rgba(0, 0, 0, .55);
+  font: 400 12.5px/17px var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--texto-2);
+}
+.onb-dica-texto b { color: var(--texto); }
+.onb-dica-texto::before {
+  content: ''; position: absolute; top: -6px; left: 17px; width: 10px; height: 10px; transform: rotate(45deg);
+  background: rgb(26, 26, 29); border-left: 1px solid var(--linha-forte); border-top: 1px solid var(--linha-forte);
+}
+
+/* Progressão nível a nível (tela de Classe): o que cada NEX dá e o botão de escolher. */
+.onb-niveis { list-style: none; margin: 0; padding: 0; }
+.onb-niveis > li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+.onb-niveis > li:last-child { border-bottom: 0; }
+.onb-niveis .nex { padding-top: 9px; font: 800 15px/1 var(--font-display); color: var(--papel); }
+.onb-niveis .itens { display: grid; gap: 6px; min-width: 0; }
+.onb-niveis .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 36px; }
+.onb-niveis .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.onb-niveis .tit { font: 600 13px/16px var(--font-sans); color: var(--texto); }
+.onb-niveis .txt small { font: 400 12px/16px var(--font-sans); color: var(--texto-2); }
+.onb-niveis .txt small.valor { color: var(--papel); font-weight: 600; }
+.onb-niveis .txt small.pend { color: var(--acento-texto); }
+.onb-niveis .item.auto .tit { color: var(--texto-2); font-weight: 500; }
+.onb-niveis .item.auto .txt small { color: var(--texto-3); }
+.onb-niveis .item .op-btn, .onb-niveis .item .op-btn2 { min-height: 32px; min-width: 96px; padding: 0 12px; font-size: 12px; }
+.onb-niveis .item .op-tag-auto { justify-self: end; }
+.onb-niveis .item .op-btn2.pendente { border-color: var(--acento-texto); color: var(--acento-texto); }
+
+.onb-prog-compl { display: grid; gap: 6px; padding-top: 4px; }
+.onb-prog-compl small { font: 400 12px/16px var(--font-sans); color: var(--texto-2); }
+.onb-prog-compl small.san { color: var(--san); }
+.onb-prog-compl .op-sel { width: 100%; }
+.onb-prog-compl .par-sel { display: flex; gap: 6px; flex-wrap: wrap; }
+.onb-prog-compl .par-sel .op-sel { flex: 1 1 160px; width: auto; }
+
+/* Catálogo de rituais na criação: contagem e "Pronto" no lugar do "Criar ritual personalizado". */
+.op-onb .onb-cat-rod { display: flex; align-items: center; gap: var(--space-3); }
+.op-onb .onb-cat-rod span { font: 400 13px/1.2 var(--font-sans); color: var(--texto-2); }
+.op-onb .onb-cat-rod b { color: var(--texto); }
+.op-onb .onb-cat-rod .op-btn { min-height: 38px; min-width: 120px; }
+/* Filtro travado no único valor permitido: fica aceso, sem o apagado de desabilitado. */
+.op-onb .op-catalogo-rituais .op-chip.on:disabled { opacity: 1; cursor: default; }
+
+/* Catálogos de escolha da criação (trilha, poder de classe). */
+.op-onb .onb-cat-escolha .op-hab.alerta .nome small { color: var(--acento-texto); }
+.op-onb .onb-cat-escolha .onb-compl .op-det-sec h4 { margin: 0; }
+.op-onb .onb-cat-escolha .onb-compl .op-det-meta { margin-top: 6px; }
+/* Sem a linha de filtros: o miolo fica com o espaço que sobra e o rodapé com altura fixa. */
+.op-onb .onb-cat-escolha { grid-template-rows: auto minmax(0, 1fr) auto; }
+.op-onb .onb-cat-escolha .op-modal-rod { box-sizing: border-box; height: 56px; padding: 0 var(--space-3) 4px var(--space-4); }
+/* (os 4px de baixo descontam o friso interno do contorno do modal, para o botão ficar no meio do que se vê) */
+.op-onb .onb-cat-escolha .op-modal-rod .info { flex: 1; justify-content: flex-start; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.op-onb .onb-cat-escolha .op-modal-rod .op-btn { flex: none; min-height: 40px; min-width: 120px; }
+/* Linha entre o cabeçalho e o conteúdo, como no catálogo de rituais (lá ela vem da faixa de filtros). */
+.op-onb .onb-cat-escolha .op-modal-cab { border-bottom: 1px solid var(--linha); }
+/* Linhas sem o selo e sem o "+": nome (com o detalhe) e o ✓ do escolhido. */
+.op-onb .onb-cat-escolha .op-hab.onb-linha { grid-template-columns: minmax(0, 1fr) 28px; }
+.op-onb .onb-cat-escolha .marca-escolha { display: grid; place-items: center; color: var(--pe); }
+.op-onb .onb-cat-escolha .marca-escolha svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* O painel da direita para antes do friso interno do contorno do modal (4px): a rolagem, o
+   cabeçalho compacto e os blocos dos poderes não passam por cima da linha. */
+.op-onb .onb-cat-escolha .op-modal-corpo > .op-detalhes { margin-right: 4px; }
+/* Fade nas pontas da lista e do painel da direita, só do lado em que ainda há o que rolar. */
+.op-onb .onb-cat-escolha { --fade-v: 22px; }
+.op-onb .onb-cat-escolha [data-fade-ini] { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v)); }
+.op-onb .onb-cat-escolha [data-fade-fim] { -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); mask-image: linear-gradient(to top, transparent, #000 var(--fade-v)); }
+.op-onb .onb-cat-escolha [data-fade-ini][data-fade-fim] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-v), #000 calc(100% - var(--fade-v)), transparent);
+}
+/* Nome do item na mesma linha do botão "Escolher": o meio do nome (20px × 1.1) fica no meio do
+   botão (32px, a var(--space-2) do topo). */
+.op-onb .onb-cat-escolha .op-detalhes.com-flutuante > .rolar { padding-top: calc(var(--space-2) + 16px - 11px); }
+
+/* Poderes da trilha no painel de detalhes, como a Progressão da tela de Habilidades, mas na
+   vertical: os cards se ligam por uma linha no meio deles (cheia e dourada entre os que já ganha,
+   tracejada até os que ainda vêm). */
+.onb-tr-linha { --ouro: var(--pe); --ouro-brilho: rgba(232, 184, 74, 0.45); --vao: 18px; list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+.onb-tr-linha li { position: relative; padding-bottom: var(--vao); }
+.onb-tr-linha li:last-child { padding-bottom: 0; }
+.onb-tr-linha li:not(:last-child)::after { content: ''; position: absolute; left: calc(50% - 1px); bottom: 0; height: var(--vao); width: 2px; }
+.onb-tr-linha li.seg-cheia::after { background: var(--ouro); box-shadow: 0 0 6px var(--ouro-brilho); }
+.onb-tr-linha li.seg-trac::after { width: 0; border-left: 2px dashed var(--texto-3); }
+.onb-tr-linha li.tem.seg-trac::after { border-left-color: rgba(232, 184, 74, 0.55); }
+.onb-tr-linha .op-forma { position: relative; margin: 0; }
+.onb-tr-linha li.tem .op-forma { border-color: var(--ouro); }
+.onb-tr-linha li.tem .op-forma .cab b { color: var(--ouro); }
+.onb-tr-linha li.falta .op-forma { opacity: .55; }
+/* O último que ganha: a mesma luz dourada percorrendo a borda do "próximo" da Progressão. */
+.onb-tr-linha li.ultima .op-forma { border-color: rgba(232, 184, 74, 0.35); }
+.onb-tr-linha li.ultima .op-forma::before {
+  content: ''; position: absolute; inset: -1.5px; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--op-volta), transparent 0deg, transparent 250deg,
+    rgba(232, 184, 74, 0.25) 290deg, var(--ouro) 340deg, #fff4d6 352deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 3px var(--ouro)) drop-shadow(0 0 7px var(--ouro-brilho));
+  animation: op-volta 3.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .onb-tr-linha li.ultima .op-forma::before { animation: none; background: var(--ouro); opacity: 0.6; }
+}

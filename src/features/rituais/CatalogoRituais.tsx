@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { BarraDePincel } from '@/components/BarraDePincel'
 import { CATALOGO_RITUAIS } from '@/data/catalogoRituais'
 import { normalizar } from '@/data/itens'
@@ -19,7 +19,19 @@ interface Props {
   onAdicionar: (ritual: RitualCatalogo, elemento?: ElementoRitual) => void
   /** Tira dos rituais conhecidos todas as cópias deste ritual do catálogo. */
   onRemover: (ritual: RitualCatalogo) => void
-  onCriar: () => void
+  /** Sem ele, some o "Criar ritual personalizado" (ex.: na criação de ficha). */
+  onCriar?: () => void
+  titulo?: string
+  /** Trava o filtro de círculo: só estes círculos aparecem (os outros chips ficam desabilitados). */
+  circulos?: Circulo[]
+  /** Trava o filtro de elemento do mesmo jeito. */
+  elementos?: ElementoRitual[]
+  /** Rituais escolhidos em outro lugar: aparecem marcados, sem adicionar nem remover. */
+  indisponiveis?: string[]
+  /** Chegou no limite: some o "+" dos que ainda não foram escolhidos. */
+  cheio?: boolean
+  /** Conteúdo do rodapé no lugar do "Criar ritual personalizado" (contagem, "Pronto"…). */
+  rodape?: ReactNode
 }
 
 interface Filtros {
@@ -35,7 +47,21 @@ const ORDENADO = [...CATALOGO_RITUAIS].sort((a, b) => a.circulo - b.circulo || a
 const alternar = <T,>(lista: T[], v: T) => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v])
 
 /** Pop-up "Catálogo de rituais": pesquisa, filtros de elemento e círculo, cards com "+" e prévia. */
-export function CatalogoRituais({ aberto, conhecidos, dt, onFechar, onAdicionar, onRemover, onCriar }: Props) {
+export function CatalogoRituais({
+  aberto,
+  conhecidos,
+  dt,
+  onFechar,
+  onAdicionar,
+  onRemover,
+  onCriar,
+  titulo = 'Catálogo de rituais',
+  circulos,
+  elementos,
+  indisponiveis = [],
+  cheio = false,
+  rodape,
+}: Props) {
   const [f, setF] = useState<Filtros>(SEM_FILTRO)
   const [previa, setPrevia] = useState<string | null>(null)
   /** Ritual de elemento à escolha esperando o jogador escolher o elemento. */
@@ -60,24 +86,35 @@ export function CatalogoRituais({ aberto, conhecidos, dt, onFechar, onAdicionar,
   /** Elementos que ainda dá para aprender num ritual à escolha. */
   const livres = (c: RitualCatalogo) => ELEMENTOS_ESCOLHA.filter((el) => !aprendidos.get(c.catalogoId)?.has(el))
   const conhecido = (c: RitualCatalogo) => (c.elementoEscolhido ? livres(c).length === 0 : aprendidos.has(c.catalogoId))
+  const indisponivel = (c: RitualCatalogo) => indisponiveis.includes(c.catalogoId)
+  /** O elemento cabe na trava (ritual à escolha cabe em qualquer elemento travado que ele pode ter). */
+  const elementoPermitido = (c: RitualCatalogo, lista: ElementoRitual[]) =>
+    c.elementoEscolhido ? lista.some((e) => e !== 'medo') : lista.includes(c.elemento)
 
+  // Chaves estáveis das travas (os arrays chegam novos a cada render).
+  const travaCirc = circulos?.join() ?? ''
+  const travaEl = elementos?.join() ?? ''
   const resultado = useMemo(() => {
+    const circulos = travaCirc ? (travaCirc.split(',').map(Number) as Circulo[]) : null
+    const elementos = travaEl ? (travaEl.split(',') as ElementoRitual[]) : null
     const q = normalizar(f.busca)
     return ORDENADO.filter((c) => {
+      if (circulos && !circulos.includes(c.circulo)) return false
+      if (elementos && !elementoPermitido(c, elementos)) return false
       if (q && !normalizar(c.nome).includes(q)) return false
       // Ritual à escolha entra em qualquer elemento que ele pode ter (não no Medo).
-      if (f.el.length && !(c.elementoEscolhido ? f.el.some((e) => e !== 'medo') : f.el.includes(c.elemento))) return false
+      if (f.el.length && !elementoPermitido(c, f.el)) return false
       if (f.circ.length && !f.circ.includes(c.circulo)) return false
       return true
     })
-  }, [f])
+  }, [f, travaCirc, travaEl])
 
   const itemPrevia = previa ? (CATALOGO_RITUAIS.find((c) => c.catalogoId === previa) ?? null) : null
   const ritualEscolhendo = escolhendo ? (CATALOGO_RITUAIS.find((c) => c.catalogoId === escolhendo) ?? null) : null
   const limpar = () => setF(SEM_FILTRO)
 
   function adicionar(c: RitualCatalogo, elemento?: ElementoRitual) {
-    if (conhecido(c)) return
+    if (conhecido(c) || indisponivel(c) || cheio) return
     if (c.elementoEscolhido && !elemento) {
       setPrevia(c.catalogoId)
       setEscolhendo(c.catalogoId)
@@ -91,17 +128,20 @@ export function CatalogoRituais({ aberto, conhecidos, dt, onFechar, onAdicionar,
   }
 
   /** Chip de filtro igual ao do catálogo de itens: o ativo fica com o fundo claro. */
-  const chip = (texto: string, ligado: boolean, onClick: () => void) => (
-    <button key={texto} className={`op-chip${ligado ? ' on' : ''}`} aria-pressed={ligado} onClick={onClick}>
+  const chip = (texto: string, ligado: boolean, onClick: () => void, travado = false) => (
+    <button key={texto} className={`op-chip${ligado ? ' on' : ''}`} aria-pressed={ligado} disabled={travado} onClick={onClick}>
       {texto}
     </button>
   )
+  // Com trava de um só valor, o chip dele fica ligado e travado; os de fora da trava, desabilitados.
+  const umElemento = elementos?.length === 1 ? elementos[0] : null
+  const umCirculo = circulos?.length === 1 ? circulos[0] : null
 
   const botaoPrevia =
     itemPrevia &&
-    (conhecido(itemPrevia) ? (
+    (conhecido(itemPrevia) || indisponivel(itemPrevia) || cheio ? (
       <button className="op-btn2" disabled>
-        Já conhecido
+        {conhecido(itemPrevia) ? 'Já conhecido' : indisponivel(itemPrevia) ? 'Já escolhido' : 'Limite atingido'}
       </button>
     ) : (
       <button
@@ -122,11 +162,11 @@ export function CatalogoRituais({ aberto, conhecidos, dt, onFechar, onAdicionar,
       className={`op-modal op-catalogo op-catalogo-rituais${aberto ? ' on' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label="Catálogo de rituais"
+      aria-label={titulo}
       aria-hidden={!aberto}
     >
       <div className="op-modal-cab">
-        <h2>Catálogo de rituais</h2>
+        <h2>{titulo}</h2>
         <label className="op-busca">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="11" cy="11" r="6.5" />
@@ -167,13 +207,27 @@ export function CatalogoRituais({ aberto, conhecidos, dt, onFechar, onAdicionar,
         <span className="rot">Elemento</span>
         <ChipsRolagem className="tipos" aria-label="Elemento">
           {/* "Todos" = nenhum elemento marcado; marcar um elemento tira o "Todos". */}
-          {chip('Todos', !f.el.length, () => setF({ ...f, el: [] }))}
-          {LISTA_ELEMENTOS.map((el) => chip(ELEMENTOS_RITUAL[el], f.el.includes(el), () => setF({ ...f, el: alternar(f.el, el) })))}
+          {chip('Todos', !f.el.length && !umElemento, () => setF({ ...f, el: [] }), !!umElemento)}
+          {LISTA_ELEMENTOS.map((el) =>
+            chip(
+              ELEMENTOS_RITUAL[el],
+              umElemento === el || f.el.includes(el),
+              () => setF({ ...f, el: alternar(f.el, el) }),
+              !!elementos && (!!umElemento || !elementos.includes(el)),
+            ),
+          )}
         </ChipsRolagem>
         <span className="sep" aria-hidden="true" />
         <span className="rot">Círculo</span>
         <ChipsRolagem className="cats" aria-label="Círculo">
-          {CIRCULOS.map((c) => chip(`${c}º`, f.circ.includes(c), () => setF({ ...f, circ: alternar(f.circ, c) })))}
+          {CIRCULOS.map((c) =>
+            chip(
+              `${c}º`,
+              umCirculo === c || f.circ.includes(c),
+              () => setF({ ...f, circ: alternar(f.circ, c) }),
+              !!circulos && (!!umCirculo || !circulos.includes(c)),
+            ),
+          )}
         </ChipsRolagem>
       </div>
 
@@ -183,7 +237,8 @@ export function CatalogoRituais({ aberto, conhecidos, dt, onFechar, onAdicionar,
             <ul className="op-grade-rituais" ref={barra.lista} role="listbox" aria-label="Rituais do catálogo">
               {resultado.length ? (
                 resultado.map((c) => {
-                  const ja = conhecido(c)
+                  const bloqueado = indisponivel(c)
+                  const ja = conhecido(c) || bloqueado
                   const novo = recente === c.catalogoId
                   return (
                     <CardRitual
@@ -206,7 +261,7 @@ export function CatalogoRituais({ aberto, conhecidos, dt, onFechar, onAdicionar,
                         }
                       }}
                       canto={
-                        ja ? (
+                        bloqueado || (cheio && !ja) ? undefined : ja ? (
                           novo ? (
                             <span className="conhecido novo" title="Conhecido" aria-label={`${c.nome} adicionado`}>
                               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -253,9 +308,11 @@ export function CatalogoRituais({ aberto, conhecidos, dt, onFechar, onAdicionar,
                     <button className="op-link" onClick={limpar}>
                       Limpar filtros
                     </button>
-                    <button className="op-link" onClick={onCriar}>
-                      Criar ritual personalizado
-                    </button>
+                    {onCriar && (
+                      <button className="op-link" onClick={onCriar}>
+                        Criar ritual personalizado
+                      </button>
+                    )}
                   </div>
                 </li>
               )}
@@ -291,12 +348,15 @@ export function CatalogoRituais({ aberto, conhecidos, dt, onFechar, onAdicionar,
             Limpar filtros
           </button>
         </div>
-        <button className="op-add" onClick={onCriar}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          Criar ritual personalizado
-        </button>
+        {rodape ??
+          (onCriar && (
+            <button className="op-add" onClick={onCriar}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Criar ritual personalizado
+            </button>
+          ))}
       </div>
     </div>
   )

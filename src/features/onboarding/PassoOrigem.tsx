@@ -6,15 +6,9 @@ import { PERICIAS, type PericiaId } from '@/data/pericias'
 import { useRolagem } from '@/features/dice/rolagem'
 import { useFaixaLateral } from '@/lib/useFaixaLateral'
 import { EscolhaParanormal } from './EscolhaParanormal'
+import { LUPA } from './icones'
 import { limparPericias, mudarOrigem, nomePericia, origemDe } from './regras'
 import type { PropsPasso } from './TelaOnboarding'
-
-const LUPA = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="11" cy="11" r="6.5" />
-    <path d="M16 16l4.5 4.5" />
-  </svg>
-)
 
 /** Passo 3 · Origem: as 26 do livro em cards, pesquisa, "Sortear 2d20" (Tabela 1.1) e os casos especiais. */
 export function PassoOrigem({ s, mudar }: PropsPasso) {
