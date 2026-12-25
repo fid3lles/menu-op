@@ -205,7 +205,7 @@ export function PopupPoder({ s, mudar, fechar, vaga }: Base & { vaga: Vaga }) {
         linha: p,
         detalhe: p.preRequisitos ? `Requer ${p.preRequisitos}` : undefined,
         alerta: !!fp,
-        bloqueio: !REPETIVEIS.includes(p.nome) && usados.has(p.nome) ? 'Já escolhido' : undefined,
+        bloqueio: !REPETIVEIS.includes(p.nome) && usados.has(p.nome) ? 'Já tem' : undefined,
         grupo: vaga === 'vers' ? `Poderes de ${livro.nome.toLowerCase()}` : undefined,
       }
     }),
@@ -261,6 +261,7 @@ export function PopupPoder({ s, mudar, fechar, vaga }: Base & { vaga: Vaga }) {
       onPrevia={() => setCompletando(false)}
       info={vaga === 'vers' ? 'Um poder de classe ou o 1º poder de outra trilha' : 'Pré-requisito em vermelho: ainda não cumpre'}
       cabecalho={{ titulo: `Poderes de ${livro.nome.toLowerCase()}`, detalhe: `NEX ${nex}%` }}
+      escolherNoRodape="Escolher poder"
       onFechar={fechar}
       detalhes={(id, acoes) => {
         const t = daTrilha.find((x) => x.id === id)
@@ -268,7 +269,9 @@ export function PopupPoder({ s, mudar, fechar, vaga }: Base & { vaga: Vaga }) {
         const h = t
           ? { nome: t.poder.nome, fonte: 'trilha' as const, subtitulo: t.trilha.nome, efeito: t.poder.efeito, pagina: t.trilha.pagina }
           : p
-        return <DetalhesHabilidade habilidade={h ?? null} nex={nex} previa vazio="Toque num poder para ver os detalhes." acoes={acoes} />
+        // A chip "Classe (Combatente)" sai: o popup já é dos poderes da classe. Na Versatilidade,
+        // o 1º poder de outra trilha mantém a dele, que diz de qual trilha vem.
+        return <DetalhesHabilidade habilidade={h ?? null} nex={nex} previa semFonte={!t} vazio="Toque num poder para ver os detalhes." acoes={acoes} />
       }}
     />
   )

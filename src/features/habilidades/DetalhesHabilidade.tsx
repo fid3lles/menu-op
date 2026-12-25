@@ -15,6 +15,8 @@ interface Props {
   acoes?: ReactNode
   /** Prévia do catálogo: sem "NEX em que ganhou" nem o aviso de automática. */
   previa?: boolean
+  /** Sem a chip da fonte ("Classe (Combatente)"), quando a tela já diz de onde vem. */
+  semFonte?: boolean
 }
 
 function Celula({ rotulo, valor, className, inteira, nada = '—' }: { rotulo: string; valor?: string; className?: string; inteira?: boolean; nada?: string }) {
@@ -31,7 +33,7 @@ function Celula({ rotulo, valor, className, inteira, nada = '—' }: { rotulo: s
  * página, pré-requisitos), efeito, afinidade, tabela "Evolui com o NEX" e o aviso de automática.
  * Poderes paranormais ganham a marca-d'água jateada do elemento, como nos Rituais.
  */
-export function DetalhesHabilidade({ habilidade: h, nex, vazio, acoes, previa }: Props) {
+export function DetalhesHabilidade({ habilidade: h, nex, vazio, acoes, previa, semFonte }: Props) {
   // Estado vazio (lista e prévia do catálogo): o símbolo das habilidades, apagado.
   if (!h) return <DetalhesVazio className="rit hab" imagem={simboloHabilidades} texto={vazio} />
 
@@ -58,10 +60,12 @@ export function DetalhesHabilidade({ habilidade: h, nex, vazio, acoes, previa }:
       topo={
         <>
           <h3 className={`op-det-nome${h.nome.length > 22 ? ' longo' : ''}`}>{h.nome}</h3>
-          <div className="op-det-meta">
-            <span className={h.elemento ? 'el' : undefined}>{fonteDetalhada(h, ELEMENTOS_RITUAL)}</span>
-            {h.fonte === 'paranormal' && h.subtitulo && <span>via {h.subtitulo}</span>}
-          </div>
+          {!semFonte && (
+            <div className="op-det-meta">
+              <span className={h.elemento ? 'el' : undefined}>{fonteDetalhada(h, ELEMENTOS_RITUAL)}</span>
+              {h.fonte === 'paranormal' && h.subtitulo && <span>via {h.subtitulo}</span>}
+            </div>
+          )}
         </>
       }
     >

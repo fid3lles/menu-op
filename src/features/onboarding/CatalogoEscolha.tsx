@@ -172,7 +172,9 @@ export function CatalogoEscolha({ titulo, busca: rotuloBusca, itens, escolhido, 
             disabled={!itemPrevia || !!itemPrevia.bloqueio}
             onClick={() => (itemPrevia!.id === escolhido ? onFechar() : onEscolher(itemPrevia!.id))}
           >
-            {escolherNoRodape}
+            {/* Item em prévia já é o escolhido (ex.: completando o Transcender): só fecha. */}
+            {/* Bloqueado (poder que já tem em outro nível): o motivo no lugar do texto. */}
+            {itemPrevia?.id === escolhido ? 'Pronto' : (itemPrevia?.bloqueio ?? escolherNoRodape)}
           </button>
         ) : (
           <button className="op-btn" onClick={onFechar}>

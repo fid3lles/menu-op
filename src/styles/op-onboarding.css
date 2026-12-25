@@ -594,3 +594,6 @@ html[data-movimento='sim'] .onb-nex input[type='range'].dica::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .onb-tr-linha li.ultima .op-forma::before { animation: none; background: var(--ouro); opacity: 0.6; }
 }
+/* Coluna dos botões e das tags com largura fixa: tudo centralizado no mesmo eixo. */
+.onb-niveis .item { grid-template-columns: minmax(0, 1fr) 104px; }
+.onb-niveis .item > .op-btn2, .onb-niveis .item > .op-tag-auto { justify-self: center; }
